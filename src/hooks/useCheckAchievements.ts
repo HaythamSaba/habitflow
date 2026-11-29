@@ -1,110 +1,33 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "./useAuth";
 import { useHabits } from "./useHabits";
-import { useAllCompletions } from "./useAllCompletions";
-import { useUserStats } from "./useUserStats";
-import { useDashboardStreak } from "./useDashboardStreak";
-import { useAchievements } from "./useAchievements";
-import { getAchievementsToUnlock } from "@/lib/achievements";
-import { unlockAchievement } from "@/lib/api";
+import { unlockEarnedAchievements } from "@/lib/achievementUnlocks";
 import { showAchievementToast } from "@/lib/achievementNotification";
-import { useMemo, useEffect } from "react";
 
+/**
+ * Catch-up achievement check, mounted once in App: on sign-in, and when the
+ * number of active habits changes (e.g. the "create N habits" achievements).
+ *
+ * Check-ins are NOT handled here: useToggleCompletion checks achievements
+ * after the server saves a check-in and announces them in the check-in toast
+ * (audit R4). Reacting to the completions cache here would unlock from
+ * optimistic, unsaved data.
+ */
 export function useCheckAchievements() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const { habits } = useHabits();
-  // All-time history: milestones like "100 completions" span many days
-  const { completions } = useAllCompletions();
-  const { totalPoints } = useUserStats();
-  const { maxStreak } = useDashboardStreak();
-  const { allAchievements, unlockedIds } = useAchievements();
+  const { habits, isLoading } = useHabits();
+  const userId = user?.id;
+  const activeHabitCount = habits.filter((habit) => !habit.archived).length;
 
-  // Filter out archived habits
-  const activeHabits = useMemo(
-    () => habits?.filter((h) => !h.archived) || [],
-    [habits],
-  );
-
-  const totalCompletions = useMemo(() => {
-    return completions?.length || 0;
-  }, [completions]);
-
-  const stats = useMemo(
-    () => ({
-      totalCompletions: totalCompletions,
-      currentStreak: maxStreak,
-      totalPoints: totalPoints,
-      totalHabits: activeHabits.length, // Use activeHabits
-      completions: completions || [],
-      habits: activeHabits,
-    }),
-    [totalCompletions, maxStreak, totalPoints, activeHabits, completions],
-  );
-
-  const mutation = useMutation({
-    mutationFn: async () => {
-      if (!user) throw new Error("Not authenticated");
-
-      // Find achievements to unlock
-      const toUnlock = getAchievementsToUnlock(
-        allAchievements,
-        unlockedIds,
-        stats,
-      );
-
-      // Unlock each achievement — isolate failures so one bad unlock
-      // doesn't stop the rest of the batch from being processed/invalidated
-      const results = [];
-      for (const achievement of toUnlock) {
-        try {
-          const result = await unlockAchievement(user.id, achievement.id);
-          if (!result.alreadyUnlocked) {
-            results.push(result.data);
-            showAchievementToast(result.data.achievement || achievement);
-          }
-        } catch (err) {
-          console.error(`Failed to unlock achievement ${achievement.id}:`, err);
-        }
-      }
-
-      return results;
-    },
-    onSuccess: (newlyUnlocked) => {
-      queryClient.invalidateQueries({ queryKey: ["user-achievements"] });
-      queryClient.invalidateQueries({ queryKey: ["user-stats"] });
-      return newlyUnlocked;
-    },
-  });
-
-  // Auto-run when stats change
   useEffect(() => {
-    if (!user || allAchievements.length === 0) return;
-    // Don't pile on another attempt while one is already in flight —
-    // a failed attempt (e.g. duplicate-unlock race) must not retrigger
-    // this effect via a `mutation` object identity change.
-    if (mutation.isPending) return;
+    if (!userId || isLoading) return;
 
-    // Check if there are achievements ready to unlock
-    const toUnlock = getAchievementsToUnlock(
-      allAchievements,
-      unlockedIds,
-      stats,
-    );
-
-    if (toUnlock.length > 0) {
-      mutation.mutate();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    user,
-    stats.totalCompletions, // Triggers when completion added/removed
-    stats.currentStreak, // Triggers when streak changes
-    stats.totalPoints, // Triggers when points change
-    stats.totalHabits, // Triggers when habits added/removed
-    allAchievements,
-    unlockedIds,
-  ]);
-
-  return mutation;
+    unlockEarnedAchievements(queryClient, userId)
+      .then((unlocked) => unlocked.forEach(showAchievementToast))
+      .catch((error) => {
+        console.error("Achievement check failed:", error);
+      });
+  }, [queryClient, userId, isLoading, activeHabitCount]);
 }

@@ -11,6 +11,11 @@ import {
 import { isNewPerfectDay } from "@/lib/analytics";
 import { celebrate } from "@/lib/celebration";
 import { showCheckInToast } from "@/lib/checkInToasts";
+import {
+  achievementCelebrationLine,
+  unlockEarnedAchievements,
+} from "@/lib/achievementUnlocks";
+import { showAchievementToast } from "@/lib/achievementNotification";
 import { Completion, Habit } from "@/types";
 import { toast } from "react-hot-toast";
 
@@ -49,6 +54,9 @@ export function useToggleCompletion() {
   const mutateRef = useRef<(variables: ToggleCompletionVariables) => void>(
     () => {},
   );
+  // Counts this hook's toggles, so a late achievement result can tell
+  // whether a newer toggle (e.g. Undo) has replaced the toast since
+  const toggleSeqRef = useRef(0);
 
   const mutation = useMutation({
     mutationFn: async (
@@ -136,6 +144,7 @@ export function useToggleCompletion() {
           : null;
 
       return {
+        seq: ++toggleSeqRef.current,
         previousToday,
         previousAll,
         previousStats,
@@ -186,19 +195,47 @@ export function useToggleCompletion() {
         );
       }
 
-      showCheckInToast({
+      const toastOptions = {
         habitId: variables.habit.id,
         habitName: variables.habit.name,
         added: variables.action === "add",
         points: POINTS_PER_COMPLETION,
         isYesterday: !!completedAt,
         onUndo: undo ? () => mutateRef.current(undo) : undefined,
-        celebrations,
-      });
+      };
+      showCheckInToast({ ...toastOptions, celebrations });
 
       // One confetti burst, even when a level-up and a perfect day coincide
       if (celebrations.length > 0) {
         celebrate();
+      }
+
+      // Achievements (audit R4): checked now that the check-in is saved,
+      // against server data, and added to this same toast. Not awaited, so
+      // the next tap isn't blocked while the check runs.
+      if (variables.action === "add" && userId) {
+        const seq = context?.seq;
+        unlockEarnedAchievements(queryClient, userId)
+          .then((unlocked) => {
+            if (unlocked.length === 0) return;
+            // A newer tap on this habit (e.g. Undo) owns the toast by now,
+            // so announce the unlock on its own instead of overwriting it
+            if (seq !== toggleSeqRef.current) {
+              unlocked.forEach(showAchievementToast);
+              return;
+            }
+            showCheckInToast({
+              ...toastOptions,
+              celebrations: [
+                ...celebrations,
+                ...unlocked.map(achievementCelebrationLine),
+              ],
+            });
+            if (celebrations.length === 0) celebrate();
+          })
+          .catch((error) => {
+            console.error("Achievement check failed:", error);
+          });
       }
     },
 
