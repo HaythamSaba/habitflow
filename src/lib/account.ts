@@ -1,29 +1,14 @@
 import { supabase } from "./supabase";
 import { toDayKey } from "./dates";
+import { fetchAllPages } from "./pagination";
 
 /**
  * Account-level actions from Settings (audit R17): download everything the
  * user has stored, and delete the account.
  */
 
-/** Supabase returns at most 1000 rows per request, so bigger tables are paged. */
-const PAGE_SIZE = 1000;
-
 /** Increment when the export's shape changes, so old files can be told apart. */
 const EXPORT_FORMAT_VERSION = 1;
-
-/** Calls `fetchPage(from, to)` (inclusive range) until a page comes back short. */
-export async function fetchAllPages<T>(
-  fetchPage: (from: number, to: number) => Promise<T[]>,
-  pageSize: number = PAGE_SIZE,
-): Promise<T[]> {
-  const rows: T[] = [];
-  for (let from = 0; ; from += pageSize) {
-    const page = await fetchPage(from, from + pageSize - 1);
-    rows.push(...page);
-    if (page.length < pageSize) return rows;
-  }
-}
 
 /** e.g. "habitflow-export-2026-11-17.json" (local date) */
 export function exportFileName(date: Date = new Date()): string {

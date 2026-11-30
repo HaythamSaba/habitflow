@@ -79,6 +79,7 @@ Mark items as they are fixed so work can resume in a new session.
 | R15 | Leftover frequency labels | S | Done (Target tile only when above 1, Streak spans the row otherwise; frequency badge removed) |
 | R16 | Portfolio footer on every in-app page | S | Done (About and login pages only; About link dropped; 44px links) |
 | R17 | No account deletion or data export | M | Done (Settings → Account: JSON export of all user tables, paged; "Delete account" behind type-DELETE, via delete_my_account() RPC — run the new SQL in Supabase) |
+| R18 | Completion history capped at 1,000 rows | S | Done (useAllCompletions paged with the shared fetchAllPages, ordered by completed_at then id) |
 
 ---
 
@@ -628,6 +629,12 @@ The re-read also found these, but they fall under decisions already made, so the
 - **Why it matters:** Expected under GDPR (the app is built in the EU).
 - **Solution:** "Export my data" (habits and completions as JSON or CSV) and a confirmed "Delete account" backed by a server-side function.
 - **Effort:** M
+
+### R18. Completion history capped at 1,000 rows
+- **Problem:** `src/hooks/useAllCompletions.ts` read every completion in one request. Supabase returns at most 1,000 rows, so after 1,000 check-ins the oldest ones were silently dropped.
+- **Why it matters:** "Total completions" achievements, the heatmap, streaks and Stats all count too low for exactly the most loyal users.
+- **Solution:** Page the query with `fetchAllPages` (moved from the R17 export code to `src/lib/pagination.ts`), with a stable `completed_at`, `id` order.
+- **Effort:** S
 
 ## Top 3 for a portfolio review (round 3)
 
