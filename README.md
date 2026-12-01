@@ -15,8 +15,9 @@
 ### 🎮 Gamification System
 
 - **Points & Experience** - Earn XP for completing habits and level up your profile
-- **Achievement System** - Unlock achievements for milestones: streaks, total check-ins, points, early or late check-ins and perfect days
+- **Achievement System** - Unlock achievements for milestones: streaks, total check-ins, points, early or late check-ins and perfect days, checked against saved data once a check-in is confirmed
 - **Streak Tracking** - Build momentum with visual streak counters and fire emojis
+- **Streak Freeze** - One automatic freeze per habit each week bridges a single missed day, so one slip doesn't reset a streak
 - **Level Progression** - 11 levels from Beginner (🌱) to Mythic (🔮), on a curve that lasts about a year
 
 ### 📊 Analytics & Insights
@@ -32,7 +33,15 @@
 - **Search & Filtering** - Search habits and filter by category and status (active/archived)
 - **Category Organization** - Create custom categories with emojis
 - **Daily Targets** - Track habits once or several times a day (e.g. 8 glasses of water)
+- **Check Off Anywhere** - One-tap check-in on both the Today and Habits pages
+- **Log Yesterday** - Missed logging a day? Record yesterday's check-in from the habit's menu
+- **Edit, Archive or Delete** - One menu on every habit card; archived habits keep their history
 - **Guided First Run** - New users pick starter habits and are prompted to make their first check-in
+
+### 🔐 Your Data
+
+- **Export My Data** - Download everything you've stored (profile, habits, check-ins, achievements) as JSON
+- **Delete Account** - Permanently remove the account and all its data, behind a typed confirmation
 
 ### 🎨 User Experience
 
@@ -55,6 +64,7 @@ Here you can find some screenshots from the project : https://imgur.com/a/StKWS7
 - **TypeScript** - Full type safety across the application
 - **TailwindCSS v4** - Utility-first styling with custom design system
 - **React Query (TanStack Query)** - Server state management with optimistic updates
+- **Zustand** - Lightweight client state
 - **React Hook Form** - Performant form handling with validation
 - **Zod** - Runtime type validation and schema definitions
 - **Recharts** - Interactive data visualizations
@@ -66,12 +76,13 @@ Here you can find some screenshots from the project : https://imgur.com/a/StKWS7
 
 - **Supabase** - PostgreSQL database
 - **Row-Level Security (RLS)** - Secure, user-specific data access
+- **Postgres Functions (RPC)** - Check-in, undo and account deletion run server-side in one transaction, with points awarded in the same step
 - **Supabase Auth** - Email/password authentication
 
 ### Development & Deployment
 
 - **Vite** - Fast build tool and dev server, with route-level code splitting
-- **Vitest** - Unit tests for the core logic (streaks, analytics, achievements, levels)
+- **Vitest** - Unit tests for the core logic (streaks, analytics, achievements, levels, dates, paging)
 - **Vercel** - Continuous deployment and hosting
 - **ESLint** - Code quality
 - **Git & GitHub** - Version control
@@ -85,18 +96,20 @@ Here you can find some screenshots from the project : https://imgur.com/a/StKWS7
 ```
 src/
 ├── components/
-│   ├──achievements/    # Achievement system components
+│   ├── achievements/    # Achievement system components
 │   ├── analytics/       # Charts and visualizations
-|   ├── categories/      # Managing Categories
+│   ├── auth/            # Login, signup and email confirmation
+│   ├── categories/      # Managing Categories
 │   ├── dashboard/       # Dashboard-specific components
 │   ├── habits/          # Habit management components
-|   ├── layout/          # For layout components used in different parts
-|   ├── templates/       # Choosing ready-to-use habits
+│   ├── layout/          # For layout components used in different parts
+│   ├── settings/        # Account settings, data export and deletion
+│   ├── templates/       # Choosing ready-to-use habits
 │   └── ui/              # Reusable UI components (Card, Button, Modal)
-|
+│
 ├── constants/          # Shared constants and schemas
 ├── contexts/           # Managing Theme context
-├── hooks/              # Custom React hooks (25+)
+├── hooks/              # Custom React hooks (30+)
 ├── lib/                # Utility functions
 ├── pages/              # Route-level page components
 ├── store/              # creating store using zustand
@@ -107,7 +120,7 @@ src/
 ### Key Technical Decisions
 
 - **Component Composition** - Built 13+ reusable components following single responsibility principle
-- **Custom Hooks** - Extracted business logic into 25+ custom hooks for reusability
+- **Custom Hooks** - Extracted business logic into 30+ custom hooks for reusability
 - **Tested Core Logic** - Streaks, completion rates, achievements and levels are pure functions with unit tests
 - **Local-Time Correctness** - "Today" and streaks use the user's local day, not the UTC date
 - **Type Safety** - 100% TypeScript coverage with strict mode enabled
@@ -150,7 +163,7 @@ Create a `.env.local` file in the project root with your Supabase credentials
 
 4. **Set up Supabase database**
    - Create a new Supabase project
-   - Open the SQL editor and run `src/supabase/schema.sql` (tables, RLS policies, triggers and the points function)
+   - Open the SQL editor and run `src/supabase/schema.sql` (tables, RLS policies, triggers, and the points, check-in, undo and account-deletion functions the app calls)
    - Note: the achievement definitions (rows of the `achievements` table) aren't included in that file, so add your own to use achievements
 
 5. **Run development server**
@@ -168,7 +181,7 @@ Create a `.env.local` file in the project root with your Supabase credentials
 ### Run Tests
 
 ```bash
-npm test         # Vitest: streaks, analytics, achievements, levels
+npm test         # Vitest: streaks, analytics, achievements, levels, dates, paging
 ```
 
 ### Build for Production
@@ -194,11 +207,11 @@ npm run preview  # Preview production build locally
 
 ### Key Metrics
 
-- **12,000+ lines** of TypeScript
-- **65+ components** following best practices
-- **25+ custom hooks** for business logic
+- **15,000 lines** of TypeScript
+- **70+ components** following best practices
+- **30+ custom hooks** for business logic
 - **7 database tables** with RLS policies
-- **60 unit tests** for the core logic
+- **90+ unit tests** for the core logic
 - **100% TypeScript** coverage
 - **100% responsive** across all breakpoints
 - **100% dark mode** support
@@ -263,7 +276,6 @@ npm run preview  # Preview production build locally
 
 - [ ] Weekly and custom-day habit schedules
 - [ ] Social features (share achievements, follow friends)
-- [ ] Export data (CSV/JSON download)
 - [ ] Habit reminders and notifications
 - [ ] Custom habit templates creation
 - [ ] Drag-and-drop habit reordering
