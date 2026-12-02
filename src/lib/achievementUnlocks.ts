@@ -95,11 +95,9 @@ async function runUnlockCheck(
   const unlocked: UnlockedAchievement[] = [];
   for (const achievement of toUnlock) {
     try {
-      const result = await unlockAchievement(userId, achievement.id);
-      if (!result.alreadyUnlocked) {
-        unlocked.push(
-          (result.data?.achievement ?? achievement) as UnlockedAchievement,
-        );
+      const isNewUnlock = await unlockAchievement(achievement.id);
+      if (isNewUnlock) {
+        unlocked.push(achievement);
       }
     } catch (error) {
       console.error(`Failed to unlock achievement ${achievement.id}:`, error);

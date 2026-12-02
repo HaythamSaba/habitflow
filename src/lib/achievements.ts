@@ -148,8 +148,9 @@ function checkSpeedCompletion(completions: Completion[], habits: Habit[]): boole
   });
 }
 
-export function getAchievementsToUnlock(
-  allAchievements: Achievement[],
+/** Returns the caller's own rows, so extra fields (description, rarity) are kept. */
+export function getAchievementsToUnlock<T extends Achievement>(
+  allAchievements: T[],
   unlockedAchievementIds: string[],
   stats: {
     totalCompletions: number;
@@ -159,8 +160,8 @@ export function getAchievementsToUnlock(
     completions: Completion[];
     habits: Habit[];
   },
-): Achievement[] {
-  const toUnlock: Achievement[] = [];
+): T[] {
+  const toUnlock: T[] = [];
 
   for (const achievement of allAchievements) {
     if (unlockedAchievementIds.includes(achievement.id)) {

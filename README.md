@@ -76,7 +76,7 @@ Here you can find some screenshots from the project : https://imgur.com/a/StKWS7
 
 - **Supabase** - PostgreSQL database
 - **Row-Level Security (RLS)** - Secure, user-specific data access
-- **Postgres Functions (RPC)** - Check-in, undo and account deletion run server-side in one transaction, with points awarded in the same step
+- **Postgres Functions (RPC)** - Check-ins, undo, achievement unlocks and account deletion run server-side, each in one transaction; points are only ever changed by these functions, never written by the client
 - **Supabase Auth** - Email/password authentication
 
 ### Development & Deployment
@@ -163,7 +163,7 @@ Create a `.env.local` file in the project root with your Supabase credentials
 
 4. **Set up Supabase database**
    - Create a new Supabase project
-   - Open the SQL editor and run `src/supabase/schema.sql` (tables, RLS policies, triggers, and the points, check-in, undo and account-deletion functions the app calls)
+   - Open the SQL editor and run `src/supabase/schema.sql` (tables, RLS policies, triggers, and the check-in, undo, achievement-unlock and account-deletion functions the app calls)
    - Note: the achievement definitions (rows of the `achievements` table) aren't included in that file, so add your own to use achievements
 
 5. **Run development server**

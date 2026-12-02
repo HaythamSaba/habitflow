@@ -136,11 +136,10 @@ CREATE POLICY "Users can update own profile" ON user_profiles
   FOR UPDATE USING (auth.uid() = user_id);
 
 -- User Stats Policies
+-- Read-only for users: points change only through check_in, undo_check_in
+-- and unlock_achievement, so nobody can set their own total_points.
 CREATE POLICY "Users can view own stats" ON user_stats
   FOR SELECT USING (auth.uid() = user_id);
-
-CREATE POLICY "Users can update own stats" ON user_stats
-  FOR UPDATE USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
 
 -- Habits Policies
 CREATE POLICY "Users can view own habits" ON habits
@@ -183,14 +182,10 @@ CREATE POLICY "Authenticated users can view achievements" ON achievements
   FOR SELECT USING (auth.role() = 'authenticated');
 
 -- User Achievements Policies
+-- Read-only for users: unlocks are written by unlock_achievement, which
+-- pays out the bonus points in the same transaction.
 CREATE POLICY "Users can view own achievements" ON user_achievements
   FOR SELECT USING (auth.uid() = user_id);
-
-CREATE POLICY "Users can unlock own achievements" ON user_achievements
-  FOR INSERT WITH CHECK (auth.uid() = user_id);
-
-CREATE POLICY "Users can update own achievement progress" ON user_achievements
-  FOR UPDATE USING (auth.uid() = user_id);
 
 -- ============================================
 -- TRIGGERS
@@ -236,39 +231,69 @@ CREATE TRIGGER on_auth_user_created
 -- RPC FUNCTIONS
 -- ============================================
 
--- Atomically increment (or decrement) a user's total_points.
--- Runs as SECURITY DEFINER to bypass RLS, so it must check auth.uid()
--- itself instead of relying on the user_stats RLS policies.
-CREATE OR REPLACE FUNCTION public.increment_user_points(p_user_id UUID, p_points INTEGER)
-RETURNS user_stats
+-- Unlock one achievement and add its bonus points, in one transaction.
+-- The points come from the achievements table, never from the client, and
+-- UNIQUE (user_id, achievement_id) means each achievement pays out once.
+-- SECURITY DEFINER because users can't write user_achievements or
+-- user_stats themselves; everything is scoped to auth.uid().
+-- Whether the achievement was earned is still decided in the browser
+-- (src/lib/achievements.ts).
+-- Returns true if this call unlocked it, false if it was already unlocked.
+-- Replaces increment_user_points, which let a client add any amount.
+DROP FUNCTION IF EXISTS public.increment_user_points(UUID, INTEGER);
+
+CREATE OR REPLACE FUNCTION public.unlock_achievement(p_achievement_id UUID)
+RETURNS BOOLEAN
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = public
 AS $$
 DECLARE
-  updated_row user_stats;
+  reward INTEGER;
 BEGIN
-  IF auth.uid() IS DISTINCT FROM p_user_id THEN
-    RAISE EXCEPTION 'Not authorized to update points for this user';
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'Not authenticated';
   END IF;
 
-  UPDATE user_stats
-  SET total_points = total_points + p_points,
-      updated_at = NOW()
-  WHERE user_id = p_user_id
-  RETURNING * INTO updated_row;
+  SELECT points_reward INTO reward
+  FROM achievements WHERE id = p_achievement_id;
 
-  RETURN updated_row;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Achievement not found';
+  END IF;
+
+  INSERT INTO user_achievements (user_id, achievement_id, unlocked_at, progress)
+  VALUES (auth.uid(), p_achievement_id, NOW(), 100)
+  ON CONFLICT (user_id, achievement_id) DO NOTHING;
+
+  IF NOT FOUND THEN
+    RETURN FALSE;
+  END IF;
+
+  IF COALESCE(reward, 0) > 0 THEN
+    UPDATE user_stats
+    SET total_points = total_points + reward,
+        updated_at = NOW()
+    WHERE user_id = auth.uid();
+
+    IF NOT FOUND THEN
+      -- Rolls back the unlock above too
+      RAISE EXCEPTION 'No stats row for this user';
+    END IF;
+  END IF;
+
+  RETURN TRUE;
 END;
 $$;
 
-GRANT EXECUTE ON FUNCTION public.increment_user_points(UUID, INTEGER) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.unlock_achievement(UUID) TO authenticated;
 
 -- Check in / undo a check-in, atomically with the points change.
 -- The completion row and the points update happen in one transaction, so a
 -- check-in can never be saved without its points (or the other way round).
--- SECURITY INVOKER: the caller's RLS policies still apply. The user is always
--- auth.uid(), and the 10 points are fixed here, not chosen by the client.
+-- SECURITY DEFINER because users can't update user_stats themselves; every
+-- query is scoped to auth.uid(), and the 10 points are fixed here, not
+-- chosen by the client.
 -- Keep 10 in sync with POINTS_PER_COMPLETION in src/lib/points.ts.
 --
 -- p_completed_at lets a missed day be logged afterwards (audit R1). The
@@ -284,7 +309,7 @@ CREATE OR REPLACE FUNCTION public.check_in(
 )
 RETURNS completions
 LANGUAGE plpgsql
-SECURITY INVOKER
+SECURITY DEFINER
 SET search_path = public
 AS $$
 DECLARE
@@ -336,7 +361,7 @@ $$;
 CREATE OR REPLACE FUNCTION public.undo_check_in(p_completion_id UUID)
 RETURNS void
 LANGUAGE plpgsql
-SECURITY INVOKER
+SECURITY DEFINER
 SET search_path = public
 AS $$
 BEGIN

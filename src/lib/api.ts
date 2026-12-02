@@ -153,20 +153,6 @@ export async function getUserStats(userId: string) {
   return data;
 }
 
-/**
- * Update user's total points
- * Atomic increment via RPC — avoids the read-then-write race condition
- * where two concurrent updates could clobber each other's total.
- */
-export async function updateUserPoints(userId: string, pointsToAdd: number) {
-  const { data, error } = await supabase.rpc("increment_user_points", {
-    p_user_id: userId,
-    p_points: pointsToAdd,
-  });
-
-  if (error) throw new Error(error.message);
-  return data;
-}
 /*
  * ============================================
  * ACHIEVEMENT API FUNCTIONS
@@ -198,50 +184,19 @@ export async function getUserAchievements(userId: string) {
   return data || [];
 }
 
-export async function unlockAchievement(userId: string, achievementId: string) {
-  const { data: existing } = await supabase
-    .from("user_achievements")
-    .select("id")
-    .eq("user_id", userId)
-    .eq("achievement_id", achievementId)
-    .maybeSingle();
+/**
+ * Unlocks an achievement for the signed-in user and adds its bonus points,
+ * in one database transaction (unlock_achievement in schema.sql). The server
+ * reads the points from the achievements table. Resolves to false when it
+ * was already unlocked.
+ */
+export async function unlockAchievement(achievementId: string): Promise<boolean> {
+  const { data, error } = await supabase.rpc("unlock_achievement", {
+    p_achievement_id: achievementId,
+  });
 
-  if (existing) {
-    return { alreadyUnlocked: true, data: existing };
-  }
-
-  const { data, error } = await supabase
-    .from("user_achievements")
-    .insert({
-      user_id: userId,
-      achievement_id: achievementId,
-      unlocked_at: new Date().toISOString(),
-      progress: 100, // 100% since it's unlocked
-    })
-    .select(
-      `
-      *,
-      achievement:achievements(*)
-    `,
-    )
-    .single();
-
-  if (error) {
-    // Unique violation: another concurrent check already unlocked it first
-    if (error.code === "23505") {
-      return { alreadyUnlocked: true, data: null };
-    }
-    throw new Error(error.message);
-  }
-
-  if (data.achievement) {
-    const pointsReward = data.achievement.points_reward || 0;
-    if (pointsReward > 0) {
-      await updateUserPoints(userId, pointsReward);
-    }
-  }
-
-  return { alreadyUnlocked: false, data };
+  if (error) throw new Error(error.message);
+  return data === true;
 }
 
 export async function updateUserProfile(displayName: string) {

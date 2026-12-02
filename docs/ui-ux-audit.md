@@ -80,6 +80,7 @@ Mark items as they are fixed so work can resume in a new session.
 | R16 | Portfolio footer on every in-app page | S | Done (About and login pages only; About link dropped; 44px links) |
 | R17 | No account deletion or data export | M | Done (Settings → Account: JSON export of all user tables, paged; "Delete account" behind type-DELETE, via delete_my_account() RPC — run the new SQL in Supabase) |
 | R18 | Completion history capped at 1,000 rows | S | Done (useAllCompletions paged with the shared fetchAllPages, ordered by completed_at then id) |
+| R19 | Users can set their own points | S–M | Done (increment_user_points and the user_stats / user_achievements write policies removed; unlock_achievement RPC unlocks and pays the bonus from the achievements table in one transaction; check_in / undo_check_in now SECURITY DEFINER; run the new SQL in Supabase) |
 
 ---
 
@@ -635,6 +636,12 @@ The re-read also found these, but they fall under decisions already made, so the
 - **Why it matters:** "Total completions" achievements, the heatmap, streaks and Stats all count too low for exactly the most loyal users.
 - **Solution:** Page the query with `fetchAllPages` (moved from the R17 export code to `src/lib/pagination.ts`), with a stable `completed_at`, `id` order.
 - **Effort:** S
+
+### R19. Users can set their own points
+- **Problem:** `increment_user_points` (`src/supabase/schema.sql`) added whatever amount the browser sent, and the "Users can update own stats" policy let a user write `user_stats.total_points` directly. Achievement unlocks were inserted by the client too, with the bonus paid in a second, separate request.
+- **Why it matters:** Anyone signed in could give themselves any level from the browser console, which undermines the whole points and levels system.
+- **Solution:** An `unlock_achievement(achievement_id)` RPC that saves the unlock and adds that achievement's `points_reward` (read on the server) in one transaction, once per achievement. Users get read-only access to `user_stats` and `user_achievements`; `check_in` / `undo_check_in` run as SECURITY DEFINER, scoped to `auth.uid()`. Whether an achievement was earned is still decided in the browser.
+- **Effort:** S–M
 
 ## Top 3 for a portfolio review (round 3)
 
