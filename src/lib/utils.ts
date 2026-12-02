@@ -14,23 +14,6 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
-export function formatDate(date: string | Date): string {
-  const d = typeof date === 'string' ? new Date(date) : date
-  return d.toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  })
-}
-
-export function formatTime(date: string | Date): string {
-  const d = typeof date === 'string' ? new Date(date) : date
-  return d.toLocaleTimeString('en-US', {
-    hour: 'numeric',
-    minute: '2-digit',
-  })
-}
-
 export function truncate(text: string, maxLength: number): string {
   if (text.length <= maxLength) return text
   return text.slice(0, maxLength) + '...'
@@ -64,10 +47,6 @@ const COLOR_NAMES: Record<string, string> = {
 
 export function getColorName(hex: string): string {
   return COLOR_NAMES[hex.toLowerCase()] ?? hex;
-}
-
-export function getRandomColor(): string {
-  return HABIT_COLORS[Math.floor(Math.random() * HABIT_COLORS.length)]
 }
 
 export function lightenColor(hex: string, targetLightness = 95): string {

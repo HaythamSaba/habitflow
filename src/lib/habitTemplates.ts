@@ -351,27 +351,6 @@ export function getTemplateCategories(): string[] {
   return Array.from(categories);
 }
 
-export function getTemplatesByCategory(category: string): HabitTemplate[] {
-  return HABIT_TEMPLATES.filter(
-    (template) => template.category_name === category,
-  );
-}
-
-/**
- * Search templates by query (name, description, tags)
- */
-export function searchTemplates(query: string): HabitTemplate[] {
-  if (!query.trim()) return HABIT_TEMPLATES;
-
-  const lowerQuery = query.toLowerCase();
-  return HABIT_TEMPLATES.filter(
-    (template) =>
-      template.name.toLowerCase().includes(lowerQuery) ||
-      template.description.toLowerCase().includes(lowerQuery) ||
-      template.tags.some((tag) => tag.toLowerCase().includes(lowerQuery)),
-  );
-}
-
 export function filterTemplates(
   category: string | null,
   searchQuery: string,

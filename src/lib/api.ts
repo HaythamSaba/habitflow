@@ -1,15 +1,6 @@
 import { Category, Completion } from "@/types";
 import { supabase } from "./supabase";
 import { getLocalDayRange } from "./dates";
-export async function getAchievements() {
-  const { data: achievements, error } = await supabase
-    .from("achievements")
-    .select("*");
-  if (error) {
-    console.error(error);
-  }
-  return achievements;
-}
 
 export async function getHabits(userId: string | undefined) {
   const { data, error } = await supabase
@@ -147,54 +138,6 @@ export async function getTodayCompletions(userId: string, day: Date = new Date()
   return data || [];
 }
 
-export async function getCompletionsByDateRange(
-  habitId: string,
-  userId: string,
-  startDate: string,
-  endDate: string,
-) {
-  const { data, error } = await supabase
-    .from("completions")
-    .select("*")
-    .eq("habit_id", habitId)
-    .eq("user_id", userId)
-    .gte("completed_at", `${startDate}T00:00:00`)
-    .lte("completed_at", `${endDate}T23:59:59`)
-    .order("completed_at", { ascending: false });
-  if (error) throw new Error(error.message);
-  return data || [];
-}
-
-export async function getHabitCompletionCountToday(
-  habitId: string,
-  userId: string,
-) {
-  const { start, end } = getLocalDayRange();
-
-  const { count, error } = await supabase
-    .from("completions")
-    .select("*", { count: "exact", head: true }) // Only count, don't return data
-    .eq("habit_id", habitId)
-    .eq("user_id", userId)
-    .gte("completed_at", start)
-    .lte("completed_at", end);
-
-  if (error) throw new Error(error.message);
-  return count || 0;
-}
-
-export async function getHabitCompletions(habitId: string, userId: string) {
-  const { data, error } = await supabase
-    .from("completions")
-    .select("*")
-    .eq("habit_id", habitId)
-    .eq("user_id", userId)
-    .order("completed_at", { ascending: false });
-
-  if (error) throw new Error(error.message);
-  return data || [];
-}
-
 export async function getUserStats(userId: string) {
   const { data, error } = await supabase
     .from("user_stats")
@@ -299,30 +242,6 @@ export async function unlockAchievement(userId: string, achievementId: string) {
   }
 
   return { alreadyUnlocked: false, data };
-}
-
-export async function updateAchievementProgress(
-  userId: string,
-  achievementId: string,
-  progress: number,
-) {
-  const { data, error } = await supabase
-    .from("user_achievements")
-    .upsert(
-      {
-        user_id: userId,
-        achievement_id: achievementId,
-        progress: progress,
-      },
-      {
-        onConflict: "user_id,achievement_id",
-      },
-    )
-    .select()
-    .single();
-
-  if (error) throw new Error(error.message);
-  return data;
 }
 
 export async function updateUserProfile(displayName: string) {

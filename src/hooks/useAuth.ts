@@ -165,29 +165,6 @@ export function useAuth() {
     }
   };
 
-  const resetPassword = async (email: string) => {
-    try {
-      setLoading(true);
-
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/reset-password`,
-      });
-
-      if (error) throw error;
-
-      toast.success("Password reset email sent! Check your inbox.");
-      return { success: true };
-    } catch (error) {
-      console.error("Password reset error:", error);
-      const message =
-        error instanceof Error ? error.message : "Failed to send reset email";
-      toast.error(message);
-      return { success: false, error: message };
-    } finally {
-      setLoading(false);
-    }
-  };
-
   return {
     user,
     isLoading,
@@ -196,6 +173,5 @@ export function useAuth() {
     signUp,
     signIn,
     signOut,
-    resetPassword,
   };
 }
