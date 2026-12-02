@@ -140,14 +140,12 @@ export function HabitsPage() {
   return (
     <>
       <div className="space-y-4 md:space-y-6 lg:space-y-8 overflow-x-hidden p-4 sm:p-6">
-        {/* Header: shared PageHeader like the other pages; buttons on the right */}
         <div className="relative">
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4 text-center md:text-left">
             <PageHeader
               title="My Habits"
               description="Every habit, with its streak and stats"
             />
-            {/* Action Buttons */}
             <div className="flex items-center gap-2 sm:gap-3 shrink-0  mx-auto md:mx-0">
               <Button
                 variant="secondary"
@@ -169,7 +167,6 @@ export function HabitsPage() {
           </div>
         </div>
 
-        {/* Stats Cards */}
         <HabitsStatsCards
           totalHabits={stats.totalHabits}
           activeHabits={stats.activeHabits}
@@ -179,7 +176,6 @@ export function HabitsPage() {
           isLoading={isLoading}
         />
 
-        {/* Filters & View Controls */}
         <div className="relative z-20">
           <HabitsFilterBar
             searchQuery={searchQuery}
@@ -198,8 +194,6 @@ export function HabitsPage() {
           />
         </div>
 
-        {/* Results Count */}
-        {/* RESPONSIVE: Stack on mobile if both messages show, smaller text */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
           <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">
             Showing {filteredHabits.length} of {habits?.length || 0} habits
@@ -212,9 +206,7 @@ export function HabitsPage() {
           )}
         </div>
 
-        {/* Habits Grid */}
         {isLoading ? (
-          // Loading Skeletons
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-6">
             {[...Array(6)].map((_, i) => (
               <HabitOverviewCardSkeleton key={i} />
@@ -222,7 +214,6 @@ export function HabitsPage() {
           </div>
         ) : filteredHabits.length > 0 ? (
           <>
-            {/* Cards Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-6">
               {filteredHabits.map((habit, index) => (
                 <div
@@ -254,7 +245,6 @@ export function HabitsPage() {
               ))}
             </div>
 
-            {/* Archive Section - Only show when viewing active habits */}
             {statusFilter === "active" && (
               <ArchiveSection
                 archivedHabits={archivedHabits}
@@ -266,7 +256,6 @@ export function HabitsPage() {
             )}
           </>
         ) : (
-          // Empty State
           <EmptyState
             searchQuery={searchQuery}
             setSearchQuery={setSearchQuery}

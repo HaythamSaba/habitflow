@@ -10,7 +10,6 @@ import { CATEGORY_COLORS, CATEGORY_ICONS } from "@/lib/categoryConstants";
 import { getColorName } from "@/lib/utils";
 import { Category } from "@/types";
 
-// Validation schema
 const categorySchema = z.object({
   name: z
     .string()
@@ -49,10 +48,8 @@ export function EditCategoryModal({
     resolver: zodResolver(categorySchema),
   });
 
-  // Watch name for live preview
   const categoryName = watch("name") || "Category Name";
 
-  // Pre-fill form when category changes
   useEffect(() => {
     if (category) {
       reset({
@@ -126,7 +123,6 @@ export function EditCategoryModal({
       }
     >
       <form className="space-y-4 sm:space-y-5 lg:space-y-6">
-        {/* Category Name */}
         <Input
           label="Category Name"
           type="text"
@@ -135,7 +131,6 @@ export function EditCategoryModal({
           {...register("name")}
         />
 
-        {/* Icon Picker */}
         <div>
           <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 sm:mb-3">
             Choose an Icon
@@ -165,7 +160,6 @@ export function EditCategoryModal({
           )}
         </div>
 
-        {/* Color Picker */}
         <div>
           <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 sm:mb-3">
             Choose a Color
@@ -198,7 +192,6 @@ export function EditCategoryModal({
           )}
         </div>
 
-        {/* Preview */}
         <div>
           <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 sm:mb-3">
             Preview

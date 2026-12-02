@@ -107,7 +107,6 @@ export function HabitsFilterBar({
   return (
     <Card className="p-3 sm:p-4 lg:p-6 shadow-xl relative z-20">
       <div className="flex flex-col gap-3 sm:gap-4">
-        {/* Search */}
         <div className="relative w-full sm:w-auto sm:flex-1 sm:min-w-70">
           <Search className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-5 sm:h-5 text-gray-400" />
           <input
@@ -121,7 +120,6 @@ export function HabitsFilterBar({
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
-          {/* Filters group */}
           <div className="flex items-center gap-2 sm:gap-3 flex-wrap shrink-0">
             {/* Status Filter — `relative` so the dropdown anchors to this div */}
             <div className="relative" {...statusMenu.wrapperProps}>
@@ -159,7 +157,6 @@ export function HabitsFilterBar({
               )}
             </div>
 
-            {/* Category Filter */}
             {categories.length > 0 && (
               <div className="relative" {...categoryMenu.wrapperProps}>
                 <button
@@ -211,7 +208,6 @@ export function HabitsFilterBar({
               </div>
             )}
 
-            {/* Sort Filter */}
             <div className="relative" {...sortMenu.wrapperProps}>
               <button
                 {...sortMenu.triggerProps}
@@ -252,7 +248,6 @@ export function HabitsFilterBar({
         </div>
       </div>
 
-      {/* Active Filters */}
       {hasActiveFilters && (
         <div className="mt-3 sm:mt-4 pt-3 sm:pt-4 border-t border-gray-200 dark:border-gray-700">
           <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">

@@ -57,13 +57,11 @@ export function useActivityHeatmap(
     );
     const startDate = subDays(today, daysToShow - 1);
 
-    // Get all days in range
     const allDays = eachDayOfInterval({
       start: startDate,
       end: today,
     });
 
-    // Count completions per day
     const activityMap = new Map<string, number>();
     completions.forEach((completion) => {
       const completionDate = new Date(completion.completed_at);
@@ -71,10 +69,8 @@ export function useActivityHeatmap(
       activityMap.set(dateKey, (activityMap.get(dateKey) || 0) + 1);
     }); 
 
-    // Find max count for scaling
     const maxCount = Math.max(...Array.from(activityMap.values()), 1);
 
-    // Create day activities with levels
     const dayActivities: DayActivity[] = allDays.map((date) => {
       const dateKey = format(date, "yyyy-MM-dd");
       const count = activityMap.get(dateKey) || 0;
@@ -120,7 +116,6 @@ export function useActivityHeatmap(
       }
     });
 
-    // Calculate month labels
     const months: { name: string; startCol: number }[] = [];
     let currentMonth = "";
 

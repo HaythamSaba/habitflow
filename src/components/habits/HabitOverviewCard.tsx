@@ -46,7 +46,6 @@ export function HabitOverviewCard({
 
   const category = categories.find((c) => c.id === habit.category_id);
 
-  // Progress ring calculation
   const circumference = 2 * Math.PI * 45; // radius = 45
   const progress = circumference - (completionRate / 100) * circumference;
 
@@ -57,7 +56,6 @@ export function HabitOverviewCard({
         className="relative bg-white dark:bg-gray-900 backdrop-blur-xl rounded-xl sm:rounded-2xl p-3 sm:p-4 lg:p-6 border shadow-lg hover:shadow-2xl transition-shadow duration-300"
         style={{ borderColor: habit.color }}
       >
-        {/* Header */}
         <div className="flex items-center justify-between mb-3 lg:mb-4">
           <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
             {/* Archived habits can't be checked off */}
@@ -114,7 +112,6 @@ export function HabitOverviewCard({
           </div>
         </div>
 
-        {/* Progress Ring & Stats */}
         <div className="flex items-center gap-3 sm:gap-4 lg:gap-6 mb-3 lg:mb-4">
           <div className="relative w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24 shrink-0">
             <svg
@@ -161,7 +158,6 @@ export function HabitOverviewCard({
           <div
             className={`flex-1 grid gap-2 sm:gap-3 ${target > 1 ? "grid-cols-2" : "grid-cols-1"}`}
           >
-            {/* Streak */}
             <div className="bg-linear-to-br from-orange-50 to-red-50 dark:from-orange-900/20 dark:to-red-900/20 rounded-lg sm:rounded-xl p-2 sm:p-3 border border-orange-200 dark:border-orange-800">
               <div className="flex items-center gap-1 sm:gap-2 mb-0.5 sm:mb-1">
                 <Flame className="w-3 h-3 sm:w-4 sm:h-4 text-orange-500 shrink-0" />
@@ -198,7 +194,6 @@ export function HabitOverviewCard({
           </div>
         </div>
 
-        {/* Last 7 days Sparkline */}
         <div className="mb-3 lg:mb-4">
           <div className="flex items-center justify-between mb-1.5 sm:mb-2">
             <span className="text-xs sm:text-sm font-medium text-gray-600 dark:text-gray-400 flex items-center gap-1">
@@ -267,7 +262,6 @@ export function HabitOverviewCard({
           </div>
         </div>
 
-        {/* Footer */}
         <div className="flex items-center justify-between pt-3 lg:pt-4 border-t border-gray-200 dark:border-gray-700">
           <div>
             {category ? (

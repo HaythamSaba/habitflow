@@ -40,7 +40,6 @@ export function EditHabitModal({
     },
   });
 
-  // Wrap state updates in startTransition
   useEffect(() => {
     if (habit) {
       startTransition(() => {

@@ -2,13 +2,9 @@ import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "./useAuth";
 import { getAllAchievements, getUserAchievements } from "@/lib/api";
 
-/**
- * Hook to fetch all achievements and user's unlocked achievements
- */
 export function useAchievements() {
   const { user } = useAuth();
 
-  // Fetch all achievements (master list)
   const {
     data: allAchievements,
     isLoading: isLoadingAll,
@@ -18,7 +14,6 @@ export function useAchievements() {
     queryFn: getAllAchievements,
   });
 
-  // Fetch user's unlocked achievements
   const {
     data: userAchievements,
     isLoading: isLoadingUser,
@@ -32,7 +27,6 @@ export function useAchievements() {
     enabled: !!user,
   });
 
-  // Extract unlocked achievement IDs
   const unlockedIds = userAchievements?.map((ua) => ua.achievement_id) || [];
 
   // When each achievement was unlocked, for newest-first ordering

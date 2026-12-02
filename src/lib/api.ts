@@ -15,7 +15,7 @@ export async function getHabits(userId: string | undefined) {
   const { data, error } = await supabase
     .from("habits")
     .select("*")
-    .eq("user_id", userId) // ✅ Filter by user
+    .eq("user_id", userId)
     .order("position", { ascending: true });
 
   if (error) throw error;
@@ -46,7 +46,7 @@ export async function createHabit(
       target_count: habitData.target_count,
       category_id: habitData.category_id || null,
       archived: false,
-      position: 0, // or calculate next position
+      position: 0,
       created_at: new Date().toISOString(),
     })
     .select()
@@ -95,7 +95,7 @@ export async function updateHabit(
       updated_at: new Date().toISOString(),
     })
     .eq("id", habitId)
-    .eq("user_id", userId) // ✅ Filter by user
+    .eq("user_id", userId)
     .select()
     .single();
 
@@ -165,7 +165,6 @@ export async function getCompletionsByDateRange(
   return data || [];
 }
 
-// Count how many times a habit was completed today
 export async function getHabitCompletionCountToday(
   habitId: string,
   userId: string,
@@ -184,25 +183,18 @@ export async function getHabitCompletionCountToday(
   return count || 0;
 }
 
-/**
- * Get all completions for a specific habit
- * Used for: Calculating streaks, viewing history
- */
 export async function getHabitCompletions(habitId: string, userId: string) {
   const { data, error } = await supabase
     .from("completions")
     .select("*")
     .eq("habit_id", habitId)
     .eq("user_id", userId)
-    .order("completed_at", { ascending: false }); // Newest first
+    .order("completed_at", { ascending: false });
 
   if (error) throw new Error(error.message);
   return data || [];
 }
 
-/**
- * Get user stats (points, level, etc.)
- */
 export async function getUserStats(userId: string) {
   const { data, error } = await supabase
     .from("user_stats")
@@ -238,9 +230,6 @@ export async function updateUserPoints(userId: string, pointsToAdd: number) {
  * ============================================
  */
 
-/**
- * Get all achievements (master list)
- */
 export async function getAllAchievements() {
   const { data, error } = await supabase
     .from("achievements")
@@ -251,9 +240,6 @@ export async function getAllAchievements() {
   return data || [];
 }
 
-/**
- * Get user's unlocked achievements
- */
 export async function getUserAchievements(userId: string) {
   const { data, error } = await supabase
     .from("user_achievements")
@@ -269,11 +255,7 @@ export async function getUserAchievements(userId: string) {
   return data || [];
 }
 
-/**
- * Unlock an achievement for a user
- */
 export async function unlockAchievement(userId: string, achievementId: string) {
-  // Check if already unlocked
   const { data: existing } = await supabase
     .from("user_achievements")
     .select("id")
@@ -285,7 +267,6 @@ export async function unlockAchievement(userId: string, achievementId: string) {
     return { alreadyUnlocked: true, data: existing };
   }
 
-  // Unlock the achievement
   const { data, error } = await supabase
     .from("user_achievements")
     .insert({
@@ -310,7 +291,6 @@ export async function unlockAchievement(userId: string, achievementId: string) {
     throw new Error(error.message);
   }
 
-  // Award bonus points
   if (data.achievement) {
     const pointsReward = data.achievement.points_reward || 0;
     if (pointsReward > 0) {
@@ -321,9 +301,6 @@ export async function unlockAchievement(userId: string, achievementId: string) {
   return { alreadyUnlocked: false, data };
 }
 
-/**
- * Update progress on an achievement
- */
 export async function updateAchievementProgress(
   userId: string,
   achievementId: string,
@@ -350,7 +327,7 @@ export async function updateAchievementProgress(
 
 export async function updateUserProfile(displayName: string) {
   const { data, error } = await supabase.auth.updateUser({
-    data: { display_name: displayName }, // ← Updates user metadata!
+    data: { display_name: displayName },
   });
 
   if (error) throw new Error(error.message);
@@ -397,7 +374,6 @@ export async function createCategory(categoryData: {
   return data;
 }
 
-// Update a category
 export async function updateCategory(
   categoryId: string,
   userId: string,
@@ -419,7 +395,6 @@ export async function updateCategory(
   return data;
 }
 
-// Delete a category
 export async function deleteCategory(
   categoryId: string,
   userId: string,
@@ -433,7 +408,6 @@ export async function deleteCategory(
   if (error) throw new Error(error.message);
 }
 
-// Archive habit
 export async function archiveHabit(habitId: string, userId: string) {
   const { data, error } = await supabase
     .from("habits")
@@ -445,7 +419,6 @@ export async function archiveHabit(habitId: string, userId: string) {
   return data;
 }
 
-// Restore habit
 export async function restoreHabit(habitId: string, userId: string) {
   const { data, error } = await supabase
     .from("habits")

@@ -20,13 +20,11 @@ export function useAuth() {
     reset,
   } = useAuthStore();
 
-  // Initialize auth state on mount
   useEffect(() => {
     let mounted = true;
 
     const initializeAuth = async () => {
       try {
-        // Get current session
         const {
           data: { session },
           error,
@@ -51,7 +49,6 @@ export function useAuth() {
 
     initializeAuth();
 
-    // Listen for auth changes
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange(async (event, session) => {
@@ -60,10 +57,7 @@ export function useAuth() {
       setUser(session?.user ?? null);
       setLoading(false);
 
-      // Handle different auth events
-      if (event === "SIGNED_IN") {
-        // toast.success("Welcome back!");
-      } else if (event === "SIGNED_OUT") {
+      if (event === "SIGNED_OUT") {
         // Fixed id: deleting the account (useDeleteAccount) also signs out,
         // and replaces this with its own "Account deleted" toast
         toast.success("Logged out successfully", { id: SIGNED_OUT_TOAST_ID });
@@ -78,7 +72,6 @@ export function useAuth() {
     };
   }, [setUser, setLoading, setInitialized, reset]);
 
-  // Sign up with email and password
   const signUp = async (
     email: string,
     password: string,
@@ -121,7 +114,6 @@ export function useAuth() {
       setLoading(false);
     }
   };
-  // Sign in with email and password
   const signIn = async (email: string, password: string) => {
     try {
       setLoading(true);
@@ -151,7 +143,6 @@ export function useAuth() {
     }
   };
 
-  // Sign out
   const signOut = async () => {
     try {
       setLoading(true);
@@ -174,7 +165,6 @@ export function useAuth() {
     }
   };
 
-  // Password reset request
   const resetPassword = async (email: string) => {
     try {
       setLoading(true);

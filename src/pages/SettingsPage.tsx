@@ -95,7 +95,6 @@ export function SettingsPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
-        {/* Profile Section */}
         <SectionCard
           title="Profile"
           icon={<User className="w-4 h-4 sm:w-5 sm:h-5 text-primary-500" />}
@@ -156,7 +155,6 @@ export function SettingsPage() {
           </form>
         </SectionCard>
 
-        {/* Categories Section */}
         <SectionCard
           title="Categories"
           icon={
@@ -166,7 +164,6 @@ export function SettingsPage() {
           <CategoryManager />
         </SectionCard>
 
-        {/* Preferences Section */}
         <SectionCard
           title="Preferences"
           icon={

@@ -344,9 +344,6 @@ export const HABIT_TEMPLATES: HabitTemplate[] = [
 
 // ==================== HELPER FUNCTIONS ====================
 
-/**
- * Get all unique categories from templates
- */
 export function getTemplateCategories(): string[] {
   const categories = new Set(
     HABIT_TEMPLATES.map((template) => template.category_name),
@@ -354,9 +351,6 @@ export function getTemplateCategories(): string[] {
   return Array.from(categories);
 }
 
-/**
- * Filter templates by category
- */
 export function getTemplatesByCategory(category: string): HabitTemplate[] {
   return HABIT_TEMPLATES.filter(
     (template) => template.category_name === category,
@@ -378,23 +372,18 @@ export function searchTemplates(query: string): HabitTemplate[] {
   );
 }
 
-/**
- * Filter templates by category and search query
- */
 export function filterTemplates(
   category: string | null,
   searchQuery: string,
 ): HabitTemplate[] {
   let filtered = HABIT_TEMPLATES;
 
-  // Filter by category
   if (category) {
     filtered = filtered.filter(
       (template) => template.category_name === category,
     );
   }
 
-  // Filter by search query
   if (searchQuery.trim()) {
     const lowerQuery = searchQuery.toLowerCase();
     filtered = filtered.filter(

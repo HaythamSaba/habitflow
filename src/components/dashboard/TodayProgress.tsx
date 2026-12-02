@@ -26,7 +26,6 @@ export function TodayProgress() {
   }
   return (
     <ProgressCard>
-      {/* Header */}
       <div className="flex items-center justify-between mb-3 lg:mb-4">
         <h3 className="text-base sm:text-lg font-bold text-gray-900 dark:text-gray-100">
           Today's Progress
@@ -34,7 +33,6 @@ export function TodayProgress() {
         <CheckCircle2 className="w-5 h-5 text-primary shrink-0" />
       </div>
 
-      {/* Progress Bar */}
       <div className="mb-2 sm:mb-3">
         <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2.5 sm:h-3 overflow-hidden">
           <div
@@ -44,7 +42,6 @@ export function TodayProgress() {
         </div>
       </div>
 
-      {/* Stats */}
       <div className="flex items-center justify-between text-xs sm:text-sm">
         <span className="text-gray-600 dark:text-gray-400">
           <span className="font-bold text-gray-900 dark:text-gray-100">

@@ -22,13 +22,11 @@ export function AnalyticsPage() {
 
   return (
     <div className="space-y-4 md:space-y-6 lg:space-y-8 overflow-x-hidden p-4 sm:p-6">
-      {/* Header */}
       <PageHeader
         title="Analytics"
         description="Your progress over the last 30 days"
       />
 
-      {/* Stats Grid */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 md:gap-4 lg:gap-6">
         <StatCard
           value={totalHabits}
@@ -72,10 +70,8 @@ export function AnalyticsPage() {
         />
       </div>
 
-      {/* Activity Heatmap */}
       <ActivityHeatmap />
 
-      {/* Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 md:gap-4 lg:gap-6">
         <ChartCard
           title="Completion Trend"

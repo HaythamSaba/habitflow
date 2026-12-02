@@ -155,13 +155,11 @@ export default function HabitsContainer({
         </div>
       )}
 
-      {/* Create Modal */}
       <CreateHabitModal
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
       />
 
-      {/* Edit Modal */}
       <EditHabitModal
         isOpen={!!editingHabit}
         onClose={() => setEditingHabit(null)}

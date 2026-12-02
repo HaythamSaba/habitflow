@@ -77,7 +77,6 @@ export function CategoryChips({
               } as CSSProperties
             }
           >
-            {/* RESPONSIVE: Smaller emoji on mobile */}
             <span className="text-sm sm:text-lg">{category.icon}</span>
             <span>{category.name}</span>
             {habitCounts[category.id] !== undefined && (

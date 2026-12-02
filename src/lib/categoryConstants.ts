@@ -1,4 +1,3 @@
-// Predefined category colors
 export const CATEGORY_COLORS = [
   "#10b981", // Emerald
   "#3b82f6", // Blue
@@ -12,7 +11,6 @@ export const CATEGORY_COLORS = [
   "#06b6d4", // Cyan
 ];
 
-// Predefined category icons (emojis)
 export const CATEGORY_ICONS = [
   "❤️", // Health/Love
   "🏃", // Fitness

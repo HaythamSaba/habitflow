@@ -69,29 +69,21 @@ function useChartDimensions() {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  // RESPONSIVE: Return different values based on screen width
   const isMobile = width < 640;
   const isTablet = width >= 640 && width < 1024;
 
   return {
-    // RESPONSIVE: Chart height scales — 280px mobile, 380px tablet, 500px desktop
     height: isMobile ? 280 : isTablet ? 380 : 500,
-    // RESPONSIVE: Smaller font on mobile
     fontSize: isMobile ? 10 : 12,
-    // RESPONSIVE: Steeper angle on mobile to fit more labels, less on desktop
     xAxisAngle: isMobile ? -60 : -45,
-    // RESPONSIVE: More height for angled labels on mobile
     xAxisHeight: isMobile ? 70 : 80,
-    // RESPONSIVE: Tighter margins on mobile
     margin: isMobile
       ? { top: 5, right: 5, left: -15, bottom: 5 }
       : { top: 5, right: 10, left: -2, bottom: 5 },
     // Y-axis width that fits "100%" ticks
     yAxisWidth: isMobile ? 36 : 44,
-    // RESPONSIVE: Truncate long habit names on mobile
     tickFormatter: (value: string) =>
       isMobile && value.length > 8 ? `${value.slice(0, 7)}…` : value,
-    // RESPONSIVE: Thinner bars on mobile
     barRadius: isMobile
       ? ([4, 4, 0, 0] as [number, number, number, number])
       : ([8, 8, 0, 0] as [number, number, number, number]),
@@ -119,7 +111,6 @@ export function HabitPerformanceChart({ data }: HabitPerformanceChartProps) {
             angle={chart.xAxisAngle}
             textAnchor="end"
             height={chart.xAxisHeight}
-            // RESPONSIVE: Truncate long names on mobile
             tickFormatter={chart.tickFormatter}
           />
           {/* Fixed 0–100% scale: a best habit at 40% shouldn't fill the chart */}

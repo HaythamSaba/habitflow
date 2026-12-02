@@ -81,7 +81,6 @@ export function HabitForm({
 
   return (
     <div className="space-y-4 sm:space-y-5 lg:space-y-6">
-      {/* Habit Name */}
       <Input
         label="Habit Name"
         type="text"
@@ -135,7 +134,6 @@ export function HabitForm({
           hidden={!showMoreOptions}
           className="space-y-4 sm:space-y-5 px-3 sm:px-4 pb-4 pt-1"
         >
-          {/* Description */}
           <div>
             <label
               htmlFor={`${moreOptionsId}-description`}
@@ -164,14 +162,12 @@ export function HabitForm({
               FrequencySelector is kept for when the other options return. */}
           <input type="hidden" {...register("frequency")} />
 
-          {/* Target Counter */}
           <TargetCounter
             register={register}
             value={targetCount}
             onChange={onTargetChange}
           />
 
-          {/* Category */}
           <div>
             <label
               htmlFor={`${moreOptionsId}-category`}

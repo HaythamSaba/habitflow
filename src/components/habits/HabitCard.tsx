@@ -66,7 +66,6 @@ export function HabitCard({
     ? `${currentStreak}-day streak. Check in today to keep it.`
     : `${currentStreak}-day streak, kept going today.`;
 
-  // Smart background color based on theme
   const getBackgroundColor = () => {
     if (!isFullyCompleted) return theme === "dark" ? "#161b23" : "#fff";
 
@@ -94,7 +93,6 @@ export function HabitCard({
           onToggle={handleToggle}
         />
 
-        {/* Content */}
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
             <div
@@ -116,7 +114,6 @@ export function HabitCard({
               {habit.name}
             </h3>
 
-            {/* Completion counter badge */}
             {habit.target_count > 1 && (
               <span
                 className={`text-xs px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-full font-semibold transition-colors shrink-0 ${
@@ -134,18 +131,15 @@ export function HabitCard({
             {/* No frequency badge: every habit uses daily rules since N3,
                 so a "weekly" label on legacy habits would be misleading */}
 
-            {/* Category Badge */}
             {habitCategory && (
               <CategoryBadge category={habitCategory} size="sm" />
             )}
 
-            {/* Streaks */}
             <div className="flex items-center gap-1 sm:gap-2">
               {isLoadingStreak ? (
                 <Spinner />
               ) : (
                 <>
-                  {/* Current Streak */}
                   {currentStreak > 0 && (
                     <span
                       className={`text-xs px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-full font-semibold flex items-center gap-0.5 sm:gap-1 transition-all duration-300 animate-fadeIn ${getStreakColor(currentStreak)}`}
@@ -162,7 +156,6 @@ export function HabitCard({
                     </span>
                   )}
 
-                  {/* Longest Streak */}
                   {longestStreak > currentStreak && (
                     <span
                       className="text-xs px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-full font-semibold flex items-center gap-0.5 sm:gap-1 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400 border border-purple-300 dark:border-purple-700 transition-all duration-300 animate-fadeIn"
@@ -177,7 +170,6 @@ export function HabitCard({
             </div>
           </div>
 
-          {/* Description */}
           {habit.description && (
             <p
               className={`text-xs sm:text-sm text-gray-600 dark:text-gray-400 mt-1 line-clamp-1 sm:line-clamp-none ${

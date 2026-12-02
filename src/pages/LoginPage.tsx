@@ -51,22 +51,18 @@ export function LoginPage() {
         <div className="w-full max-w-md">
           <AuthBrand />
 
-          {/* Card */}
           <div className="rounded-2xl border border-gray-200 dark:border-gray-800 p-5 sm:p-6 lg:p-8 shadow-xl shadow-primary-200 dark:shadow-primary-900 bg-white dark:bg-gray-950">
-            {/* Header */}
             <HeaderCardForm
               Title="Welcome back"
               Description="Log in to check off today's habits"
             />
 
-            {/* Form */}
             {/* noValidate: zod shows the errors, not the browser's native bubbles */}
             <form
               noValidate
               onSubmit={handleSubmit(onSubmit)}
               className="space-y-4 sm:space-y-5"
             >
-              {/* Email Input */}
               <Input
                 label="Email Address"
                 type="email"
@@ -77,7 +73,6 @@ export function LoginPage() {
                 disabled={isLoading}
               />
 
-              {/* Password Input */}
               <Input
                 label="Password"
                 type="password"
@@ -88,7 +83,6 @@ export function LoginPage() {
                 disabled={isLoading}
               />
 
-              {/* Submit Button */}
               <Button
                 type="submit"
                 variant="primary"
@@ -101,7 +95,6 @@ export function LoginPage() {
               </Button>
             </form>
 
-            {/* Divider */}
             <div className="relative my-6 sm:my-8">
               <div className="absolute inset-0 flex items-center">
                 <div className="w-full border-t border-gray-200 dark:border-gray-700"></div>
@@ -113,7 +106,6 @@ export function LoginPage() {
               </div>
             </div>
 
-            {/* Sign Up Link */}
             <div className="text-center">
               <Link
                 to="/signup"

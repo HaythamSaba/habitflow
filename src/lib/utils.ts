@@ -14,9 +14,6 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
-/**
- * Formats a date to a readable string
- */
 export function formatDate(date: string | Date): string {
   const d = typeof date === 'string' ? new Date(date) : date
   return d.toLocaleDateString('en-US', {
@@ -26,9 +23,6 @@ export function formatDate(date: string | Date): string {
   })
 }
 
-/**
- * Formats a date to time string
- */
 export function formatTime(date: string | Date): string {
   const d = typeof date === 'string' ? new Date(date) : date
   return d.toLocaleTimeString('en-US', {
@@ -37,17 +31,11 @@ export function formatTime(date: string | Date): string {
   })
 }
 
-/**
- * Truncates text to a maximum length
- */
 export function truncate(text: string, maxLength: number): string {
   if (text.length <= maxLength) return text
   return text.slice(0, maxLength) + '...'
 }
 
-/**
- * Generates a random color from a predefined palette
- */
 export const HABIT_COLORS = [
   '#10B981', // emerald
   '#3B82F6', // blue
@@ -137,7 +125,6 @@ export function lightenColor(hex: string, targetLightness = 95): string {
 }
 
 export function filterHabits(habits: Habit[], searchQuery: string): Habit[] {
-  // Return all if no search query
   if (!searchQuery.trim()) {
     return habits;
   }

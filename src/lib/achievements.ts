@@ -3,12 +3,6 @@ import { toDayKey } from "./dates";
 
 const SPEED_COMPLETION_WINDOW_MS = 5 * 60 * 1000; // 5 minutes
 
-/**
- * ============================================
- * ACHIEVEMENT CHECKING LOGIC
- * ============================================
- */
-
 interface Achievement {
   id: string;
   key: string;
@@ -20,9 +14,6 @@ interface Achievement {
   points_reward: number;
 }
 
-/**
- * Check if a single achievement condition is met
- */
 export function checkAchievementCondition(
   achievement: Achievement,
   stats: {
@@ -37,7 +28,6 @@ export function checkAchievementCondition(
   const { condition_type, condition_value } = achievement;
   let currentValue = 0;
 
-  // Determine current value based on condition type
   switch (condition_type) {
     case "total_completions":
       currentValue = stats.totalCompletions;
@@ -79,13 +69,11 @@ export function checkAchievementCondition(
       currentValue = 0;
   }
 
-  // Calculate progress percentage
   const progress = Math.min(
     Math.round((currentValue / condition_value) * 100),
     100,
   );
 
-  // Check if unlocked
   const unlocked = currentValue >= condition_value;
 
   return { unlocked, progress };
@@ -160,9 +148,6 @@ function checkSpeedCompletion(completions: Completion[], habits: Habit[]): boole
   });
 }
 
-/**
- * Get all achievements that should be unlocked
- */
 export function getAchievementsToUnlock(
   allAchievements: Achievement[],
   unlockedAchievementIds: string[],
@@ -178,12 +163,10 @@ export function getAchievementsToUnlock(
   const toUnlock: Achievement[] = [];
 
   for (const achievement of allAchievements) {
-    // Skip if already unlocked
     if (unlockedAchievementIds.includes(achievement.id)) {
       continue;
     }
 
-    // Check if condition is met
     const { unlocked } = checkAchievementCondition(achievement, stats);
 
     if (unlocked) {
@@ -194,9 +177,6 @@ export function getAchievementsToUnlock(
   return toUnlock;
 }
 
-/**
- * Calculate progress for all locked achievements
- */
 export function calculateAchievementProgress(
   allAchievements: Achievement[],
   unlockedAchievementIds: string[],
@@ -212,13 +192,11 @@ export function calculateAchievementProgress(
   const progressMap = new Map<string, number>();
 
   for (const achievement of allAchievements) {
-    // Skip if already unlocked
     if (unlockedAchievementIds.includes(achievement.id)) {
       progressMap.set(achievement.id, 100);
       continue;
     }
 
-    // Calculate progress
     const { progress } = checkAchievementCondition(achievement, stats);
     progressMap.set(achievement.id, progress);
   }

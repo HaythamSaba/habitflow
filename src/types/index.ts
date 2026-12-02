@@ -275,7 +275,6 @@ export interface HabitWithCategory extends Habit {
   category?: Category | null;
 }
 
-// adding template type
 export interface HabitTemplate {
   id: string;
   name: string;

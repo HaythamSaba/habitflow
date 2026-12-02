@@ -75,7 +75,6 @@ const queryClient = new QueryClient({
 });
 
 function AppContent() {
-  // Initialize auth on app mount
   useAuth();
 
   // Check for newly unlocked achievements on every page, not just /achievements
@@ -87,7 +86,6 @@ function AppContent() {
 
   return (
     <>
-      {/* Toast Notifications */}
       <Toaster
         position="top-right"
         toastOptions={{
@@ -132,7 +130,6 @@ function AppContent() {
           pages keeps the current one on screen instead of flashing this. */}
       <Suspense fallback={<PageLoader />}>
       <Routes>
-        {/* Public Routes */}
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/email-confirmation" element={<EmailConfirmationPage />} />
@@ -154,10 +151,8 @@ function AppContent() {
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/about" element={<AboutPage />} />
         </Route>
-        {/* Redirect root to dashboard */}
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
 
-        {/* Catch all - redirect to dashboard */}
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
       </Suspense>

@@ -1,4 +1,3 @@
-// Move Achievement type to types.ts first, then:
 import { Achievement } from "@/types";
 import { Link } from "react-router-dom";
 import { Card } from "@/components/ui/Card";

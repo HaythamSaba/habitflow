@@ -26,11 +26,9 @@ export function HabitList({
 
   const { getHabitCompletionCount } = useCompletions();
 
-  // First filter: Search by name/description
   const searchFilteredHabits = filterHabits(habits, searchQuery);
   const hasSearchQuery = searchQuery.trim().length > 0;
 
-  // Second filter: Filter by completion status
   const currentHabits = searchFilteredHabits.filter((habit) => {
     if (statusFilter === "all") {
       return true;
@@ -42,14 +40,12 @@ export function HabitList({
     if (statusFilter === "completed") {
       return isFullyCompleted;
     } else {
-      // incomplete
       return !isFullyCompleted;
     }
   });
 
   return (
     <div className="flex flex-col gap-4">
-      {/* Search Bar */}
       {habits.length > 0 && (
         <div>
           <div className="relative max-w-md mx-auto">
@@ -62,7 +58,6 @@ export function HabitList({
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-10 pr-10 py-3 rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
             />
-            {/* Clear button - only show when there's text */}
             {hasSearchQuery && (
               <button
                 onClick={() => setSearchQuery("")}
@@ -74,7 +69,6 @@ export function HabitList({
             )}
           </div>
 
-          {/* Search results count */}
           {hasSearchQuery && (
             <p className="text-center text-sm text-gray-500 dark:text-gray-400 mt-2">
               {searchFilteredHabits.length === 0
@@ -85,7 +79,6 @@ export function HabitList({
         </div>
       )}
 
-      {/* Status Filters */}
       {searchFilteredHabits.length > 0 && (
         <div
           role="group"
@@ -134,7 +127,6 @@ export function HabitList({
         </div>
       )}
 
-      {/* Habit Cards */}
       {currentHabits.length > 0 ? (
         <div className="flex flex-col gap-3">
           {currentHabits.map((habit) => (
@@ -150,7 +142,6 @@ export function HabitList({
       ) : (
         <div className="text-center py-12">
           {hasSearchQuery || statusFilter !== "all" ? (
-            // No results for filters
             <>
               <div className="w-16 h-16 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-4">
                 <Search className="w-8 h-8 text-gray-400" />
@@ -189,7 +180,6 @@ export function HabitList({
               </div>
             </>
           ) : (
-            // No habits at all
             <>
               <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">
                 No habits yet

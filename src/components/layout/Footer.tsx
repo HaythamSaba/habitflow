@@ -16,9 +16,7 @@ export function Footer() {
   return (
     <footer className="bg-white dark:bg-gray-950 border-t border-gray-200 dark:border-gray-800 mt-auto">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
-        {/* Main Content */}
         <div className="flex flex-col md:flex-row items-center justify-between gap-6 mb-6">
-          {/* Left side - About */}
           <div className="text-center md:text-left">
             <p className="text-sm text-gray-700 dark:text-gray-300 font-medium mb-1">
               <span className="text-primary-600 dark:text-primary-400 font-bold">
@@ -41,7 +39,6 @@ export function Footer() {
             </p>
           </div>
 
-          {/* Right side - Social Links */}
           <div className="flex flex-col items-center gap-3">
             <p className="text-xs ml-auto  text-gray-600 dark:text-gray-400 font-medium">
               Connect with me
@@ -85,9 +82,7 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Divider */}
         <div className="border-t border-gray-200 dark:border-gray-800 pt-4">
-          {/* Bottom Row */}
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
             <p className="text-xs text-gray-500 dark:text-gray-500">
               © {currentYear} HabitFlow. Built as a portfolio project.

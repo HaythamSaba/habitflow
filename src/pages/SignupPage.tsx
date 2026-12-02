@@ -64,9 +64,7 @@ export function SignupPage() {
       <div className="w-full max-w-md">
         <AuthBrand />
 
-        {/* Card */}
         <div className="rounded-2xl border border-gray-200 dark:border-gray-800 p-5 sm:p-6 lg:p-8 shadow-xl shadow-primary-200 dark:shadow-primary-900 bg-white dark:bg-gray-950">
-          {/* Card */}
           <HeaderCardForm
             Title="Create your account"
             Description="Sign up to start tracking your habits and achieving your goals"
@@ -77,7 +75,6 @@ export function SignupPage() {
             onSubmit={handleSubmit(onSubmit)}
             className="space-y-4 sm:space-y-5"
           >
-            {/* Full Name */}
             <Input
               label="Full Name"
               type="text"
@@ -88,7 +85,6 @@ export function SignupPage() {
               disabled={isLoading}
             />
 
-            {/* Email */}
             <Input
               label="Email Address"
               type="email"
@@ -99,7 +95,6 @@ export function SignupPage() {
               disabled={isLoading}
             />
 
-            {/* Password */}
             <Input
               label="Password"
               type="password"
@@ -111,7 +106,6 @@ export function SignupPage() {
               disabled={isLoading}
             />
 
-            {/* Confirm Password */}
             <Input
               label="Confirm Password"
               type="password"
@@ -122,7 +116,6 @@ export function SignupPage() {
               disabled={isLoading}
             />
 
-            {/* Submit Button */}
             <Button
               type="submit"
               variant="primary"
@@ -135,7 +128,6 @@ export function SignupPage() {
             </Button>
           </form>
 
-          {/* Divider */}
           <div className="relative my-6">
             <div className="absolute inset-0 flex items-center">
               <div className="w-full border-t border-gray-200 dark:border-gray-700"></div>
@@ -147,7 +139,6 @@ export function SignupPage() {
             </div>
           </div>
 
-          {/* Login Link */}
           <div className="text-center">
             <Link
               to="/login"

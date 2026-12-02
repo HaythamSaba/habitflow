@@ -23,7 +23,6 @@ export interface SparklineDay {
 // ────────────────────────────────────────────
 export function useHabitStats(habit: Habit, allCompletions: Completion[]) {
   return useMemo(() => {
-    // Filter completions for THIS specific habit
     const habitCompletions = allCompletions.filter(
       (c) => c.habit_id === habit.id
     );

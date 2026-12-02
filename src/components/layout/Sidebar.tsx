@@ -44,7 +44,6 @@ export default function SideBar({
 
   const isActive = (path: string) => location.pathname === path;
 
-  // Detect mobile/desktop
   useEffect(() => {
     const checkMobile = () => {
       setIsMobile(window.innerWidth < 1024); // lg breakpoint
@@ -55,7 +54,6 @@ export default function SideBar({
     return () => window.removeEventListener("resize", checkMobile);
   }, []);
 
-  // Show labels if mobile OR hovered
   const showLabels = isMobile || isHovered;
 
   return (
@@ -108,8 +106,6 @@ export default function SideBar({
                         : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
                     }`}
                 >
-                  {/* Active Indicator (Desktop only) */}
-                  {/* Icon */}
                   <motion.div
                     className="shrink-0 relative z-10"
                     animate={active ? { scale: [1, 1.15, 1] } : { scale: 1 }}
@@ -133,7 +129,6 @@ export default function SideBar({
                     )}
                   </AnimatePresence>
 
-                  {/* Badge */}
                   {item.badge && (
                     <AnimatePresence>
                       {showLabels && (
@@ -171,7 +166,6 @@ export default function SideBar({
                         {item.badge}
                       </span>
                     )}
-                    {/* Tooltip Arrow */}
                     <div
                       className="absolute right-full top-1/2 -translate-y-1/2 
                       border-4 border-transparent border-r-gray-900 dark:border-r-gray-700"

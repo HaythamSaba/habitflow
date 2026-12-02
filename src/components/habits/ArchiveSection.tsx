@@ -24,7 +24,6 @@ export function ArchiveSection({
 
   return (
     <div className="mt-6 sm:mt-8 lg:mt-12">
-      {/* Divider */}
       <div className="relative mb-4 sm:mb-6 lg:mb-8">
         <div className="absolute inset-0 flex items-center">
           <div className="w-full border-t-2 border-gray-200 dark:border-gray-700"></div>
@@ -36,7 +35,6 @@ export function ArchiveSection({
         </div>
       </div>
 
-      {/* Archive Header */}
       <button
         onClick={() => setIsExpanded(!isExpanded)}
         className="w-full group min-h-11"
@@ -72,17 +70,14 @@ export function ArchiveSection({
         </div>
       </button>
 
-      {/* Archived Habits Grid */}
       {isExpanded && (
         <div className="mt-3 sm:mt-4 lg:mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-6 animate-in fade-in slide-in-from-top-4 duration-500">
           {archivedHabits.map((habit) => (
             <div key={habit.id} className="relative">
-              {/* "Archived" Badge */}
               <div className="absolute -top-1.5 -right-1.5 sm:-top-2 sm:-right-2 z-10 bg-gray-600 dark:bg-gray-500 text-white text-xs font-bold px-2 sm:px-3 py-0.5 sm:py-1 rounded-full shadow-lg">
                 Archived
               </div>
 
-              {/* Card with restore option */}
               <div className="opacity-75 hover:opacity-100 transition-opacity">
                 <HabitOverviewCard
                   habit={habit}

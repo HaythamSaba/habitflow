@@ -42,12 +42,10 @@ export function ActivityHeatmap() {
   const gridRef = useRef<HTMLDivElement>(null);
   const [focusKey, setFocusKey] = useState(() => toDayKey(new Date()));
 
-  // Responsive cell size
   const [cellSize, setCellSize] = useState(12);
   // Size the cells actually render at; day labels use it too so rows line up
   const cellPx = Math.max(cellSize, MIN_CELL_PX);
 
-  // Cell size updates
   useEffect(() => {
     const updateCellSize = () => {
       const width = window.innerWidth;
@@ -65,7 +63,6 @@ export function ActivityHeatmap() {
     return () => window.removeEventListener("resize", updateCellSize);
   }, []);
 
-  // Color levels
   const getColor = (level: number, isDark: boolean) => {
     if (level === 0) return isDark ? "#1f2937" : "#ebedf0";
 
@@ -98,7 +95,6 @@ export function ActivityHeatmap() {
 
   return (
     <Card className="p-4 sm:p-4 md:p-6 shadow-none">
-      {/* Header - RESPONSIVE */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>
           <div className="flex items-center gap-2 mb-1">
@@ -112,7 +108,6 @@ export function ActivityHeatmap() {
           </p>
         </div>
 
-        {/* Legend - RESPONSIVE */}
         <div className="flex items-center gap-2">
           <span className="text-xs text-gray-600 dark:text-gray-400">Less</span>
           {[0, 1, 2, 3, 4].map((level) => (
@@ -128,9 +123,7 @@ export function ActivityHeatmap() {
         </div>
       </div>
 
-      {/* Heatmap Container - RESPONSIVE SCROLL */}
       <div className="relative mb-4">
-        {/* Mobile scroll indicator */}
         <div className="md:hidden mb-2 flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
           <svg
             className="w-4 h-4"
@@ -148,10 +141,8 @@ export function ActivityHeatmap() {
           <span>Scroll horizontally to view full calendar</span>
         </div>
 
-        {/* Scrollable container */}
         <div className="overflow-x-auto overflow-y-hidden -mx-4 md:mx-0 px-4 md:px-0 pb-2">
           <div className="inline-block min-w-max">
-            {/* Month labels - RESPONSIVE */}
             <div className="flex justify-between mb-2 ml-12">
               {months.map((month, index) => (
                 <div
@@ -161,14 +152,12 @@ export function ActivityHeatmap() {
                     width: `${cellSize * 4.3}px`,
                   }}
                 >
-                  {/* Abbreviated on mobile */}
                   <span className="hidden sm:inline">{month.name}</span>
                   <span className="sm:hidden">{month.name.slice(0, 3)}</span>
                 </div>
               ))}
             </div>
 
-            {/* Grid - RESPONSIVE */}
             <div className="flex gap-1">
               {/* Day labels — rows run Sunday→Saturday (see useActivityHeatmap).
                   Same height and gap as the cells, so each label sits on its row. */}
@@ -187,7 +176,6 @@ export function ActivityHeatmap() {
                 ))}
               </div>
 
-              {/* Weeks */}
               <div
                 ref={gridRef}
                 role="group"
@@ -288,7 +276,6 @@ export function ActivityHeatmap() {
         )}
       </div>
 
-      {/* Stats - RESPONSIVE GRID (centered on mobile) */}
       <div className="pt-4 md:pt-6 border-t border-gray-200 dark:border-gray-700">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-8">
           <div className="text-center md:text-left bg-amber-100 dark:bg-amber-950 p-6 rounded-2xl">

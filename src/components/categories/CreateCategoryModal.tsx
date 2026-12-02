@@ -44,7 +44,6 @@ export function CreateCategoryModal({
     resolver: zodResolver(categorySchema),
   });
 
-  // watch name for live preview
   const categoryName = watch("name") || "Category Name";
 
   const handleIconSelect = (icon: string) => {
@@ -112,7 +111,6 @@ export function CreateCategoryModal({
           error={errors.name?.message}
         />
 
-        {/* Icon Picker */}
         <div>
           <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 sm:mb-3">
             Choose an Icon
@@ -142,12 +140,10 @@ export function CreateCategoryModal({
           )}
         </div>
 
-        {/* Color Picker */}
         <div>
           <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 sm:mb-3">
             Choose a Color
           </label>
-          {/* RESPONSIVE: Smaller swatches on mobile, flex-wrap instead of grid */}
           <div className="flex gap-2 sm:gap-3 flex-wrap">
             {CATEGORY_COLORS.map((color) => (
               <button
@@ -176,12 +172,10 @@ export function CreateCategoryModal({
           )}
         </div>
 
-        {/* Preview */}
         <div>
           <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 sm:mb-3">
             Preview
           </label>
-          {/* RESPONSIVE: Smaller preview on mobile */}
           <div
             className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full border-2 transition-all max-w-full"
             style={{

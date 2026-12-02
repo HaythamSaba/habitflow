@@ -20,7 +20,6 @@ export function TemplatesPage() {
     setIsCreateModalOpen(true);
   };
 
-  // Find matching category ID from user's categories
   const getCategoryId = (categoryName: string): string | null => {
     const matchedCategory = categories.find(
       (cat) => cat.name.toLowerCase() === categoryName.toLowerCase(),
@@ -28,7 +27,6 @@ export function TemplatesPage() {
     return matchedCategory?.id || null;
   };
 
-  // Pre-fill data for modal
   const getPrefilledData = () => {
     if (!selectedTemplate) return undefined;
 
@@ -82,7 +80,6 @@ export function TemplatesPage() {
         isLoading={categoriesLoading}
       />
 
-      {/* Create Habit Modal with pre-filled template data */}
       <CreateHabitModal
         isOpen={isCreateModalOpen}
         onClose={handleModalClose}

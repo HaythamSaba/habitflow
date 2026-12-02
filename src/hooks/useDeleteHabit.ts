@@ -1,6 +1,5 @@
-// src/hooks/useDeleteHabit.ts
 
-import { deleteHabit } from "@/lib/api"; // ✅ Import from api
+import { deleteHabit } from "@/lib/api";
 import { useAuth } from "./useAuth";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
@@ -12,7 +11,7 @@ export function useDeleteHabit() {
   return useMutation({
     mutationFn: async (habitId: string) => {
       if (!user) throw new Error("User not authenticated");
-      return deleteHabit(habitId, user.id); // ✅ Uses imported function
+      return deleteHabit(habitId, user.id);
     },
 
     onSuccess: (_data, habitId) => {

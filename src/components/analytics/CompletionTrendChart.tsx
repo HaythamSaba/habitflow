@@ -18,7 +18,6 @@ interface CompletionTrendChartProps {
   data: DailyTargetPoint[];
 }
 
-// Custom tooltip with proper typing
 interface CustomTooltipProps {
   active?: boolean;
   payload?: Array<{
@@ -103,7 +102,6 @@ export function CompletionTrendChart({ data }: CompletionTrendChartProps) {
   const chart = useChartDimensions();
   const todayKey = useTodayKey();
 
-  // Dark mode colors
   const isDark = theme === "dark";
   const textColor = isDark ? "#9ca3af" : "#6b7280";
   const gridColor = isDark ? "#374151" : "#e5e7eb";

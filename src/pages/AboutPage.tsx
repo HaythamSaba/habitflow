@@ -21,12 +21,6 @@ export function AboutPage() {
                 className="absolute inset-0 pointer-events-none opacity-60 bg-[radial-gradient(rgba(255,255,255,0.35)_1px,transparent_1px)] bg-size-[22px_22px] mask-[linear-gradient(to_bottom,black,transparent_75%)]"
                 aria-hidden="true"
               />
-              {/* Soft light behind the portrait; kept off the bottom edge so
-                the panel's base color matches the tab exactly (no seam) */}
-              {/* <div
-              className="absolute top-0 right-0  w-96 h-96 rounded-full bg-white/25 blur-3xl pointer-events-none"
-              aria-hidden="true"
-            /> */}
               <div className="relative flex flex-col items-center lg:items-start">
                 {/* Text: dark on green in both themes (~7:1 contrast) */}
                 <div className="pb-4 sm:pb-6 text-center md:text-left">
@@ -66,10 +60,8 @@ export function AboutPage() {
                 </ul>
               </div>
 
-              {/* Decorative image frame */}
               <div className="absolute right-12 bottom-8 w-90 h-90 border border-white/30 rounded-full hidden lg:block pointer-events-none"></div>
 
-              {/* Profile image */}
               <div>
                 <img
                   src="profile.webp"
@@ -81,7 +73,6 @@ export function AboutPage() {
 
             {/* Bottom row: chips on the left, green tab on the right */}
             <div className="flex flex-col lg:flex-row text-sm">
-              {/* Left side */}
               {/* lg:pr-12 keeps the chips clear of the 44px inverted corner */}
               <div className="relative w-full lg:w-2/5 flex flex-wrap lg:flex-nowrap justify-center lg:justify-start items-center gap-2.5 lg:gap-2 p-5 sm:p-8 lg:pl-4 lg:pr-12">
                 {/* Inverted corner where the tab meets the panel (desktop) */}
@@ -115,7 +106,6 @@ export function AboutPage() {
                 </span>
               </div>
 
-              {/* Right side: the tab */}
               <div className="w-full lg:w-3/5 flex flex-col sm:flex-row items-center justify-between gap-4 bg-primary-500 px-8 py-6 sm:py-7 rounded-[28px] lg:rounded-t-none lg:rounded-b-[40px] mt-2 lg:mt-0">
                 <div className="text-center sm:text-left">
                   <p className="text-lg font-bold text-gray-900">
@@ -141,11 +131,8 @@ export function AboutPage() {
             </div>
           </section>
 
-          {/* Two Column Layout */}
           <div className="grid lg:grid-cols-3 gap-6">
-            {/* Left Column - About */}
             <div className="lg:col-span-2 space-y-6">
-              {/* Story Card */}
               <Card className="p-6 sm:p-8">
                 <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-4 flex items-center gap-2">
                   <Code2 className="w-6 h-6 text-primary-600" />
@@ -170,7 +157,6 @@ export function AboutPage() {
                 </div>
               </Card>
 
-              {/* Key Skills - Visual Grid */}
               <Card className="p-6 sm:p-8">
                 <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-6">
                   What I Do Best
@@ -234,7 +220,6 @@ export function AboutPage() {
                 </div>
               </Card>
 
-              {/* HabitFlow Highlights */}
               <Card className="p-6 sm:p-8">
                 <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-6">
                   🎯 HabitFlow Highlights
@@ -247,9 +232,7 @@ export function AboutPage() {
               </Card>
             </div>
 
-            {/* Right Column - Contact & Tech */}
             <div className="space-y-6">
-              {/* Contact Card */}
               <Card
                 className="p-6 bg-secondary-500 dark:bg-secondary-500"
                 style={{ backgroundColor: "#ffcf36 " }}
@@ -257,7 +240,6 @@ export function AboutPage() {
                 <LetsConnect />
               </Card>
 
-              {/* Status Badge */}
               <Card className="p-6 bg-linear-to-br from-green-50 to-green-100 dark:from-green-300/20 dark:to-green-500/20 border-green-200 dark:border-green-800">
                 <div className="flex items-start gap-3">
                   <div className="w-5 h-5 bg-green-500 rounded-full animate-pulse shrink-0 mt-1" />
@@ -272,7 +254,6 @@ export function AboutPage() {
                 </div>
               </Card>
 
-              {/* Tech Stack - Compact */}
               <Card className="p-6">
                 <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-4">
                   Tech Stack

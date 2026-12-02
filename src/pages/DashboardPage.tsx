@@ -62,7 +62,6 @@ export function DashboardPage() {
 
   const habits = allHabits?.filter((habit) => !habit.archived);
 
-  // Computed values
   const filteredHabits = selectedCategoryId
     ? habits?.filter((habit) => habit.category_id === selectedCategoryId)
     : habits;
@@ -111,13 +110,11 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-4 md:space-y-6 lg:space-y-8 overflow-x-hidden p-4 sm:p-6">
-      {/* Header */}
       <DashboardHeader
         displayName={displayName}
         onBrowseTemplates={() => navigate("/templates")}
       />
 
-      {/* Stats Grid */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 md:gap-4 lg:gap-8">
         <StatCard
           value={habits?.length || 0}
@@ -196,11 +193,9 @@ export function DashboardPage() {
         />
       </div>
 
-      {/* Progress + Achievement Count */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 md:gap-4 lg:gap-8">
         <TodayProgress />
 
-        {/* Achievement Card */}
         <AchievementCountCard
           unlocked={unlockedAchievements.length}
           total={allAchievements.length}
@@ -210,7 +205,6 @@ export function DashboardPage() {
       {/* First-run step 2: nudge toward the first check-in */}
       {showFirstCheckInPrompt && <FirstCheckInPrompt />}
 
-      {/* Habits + Chart */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 md:gap-4 lg:gap-8">
         {/* Both use the shared Card surface (no card-in-card), keeping the
             dashboard's padding and hover glow */}
@@ -236,15 +230,12 @@ export function DashboardPage() {
         </ChartCard>
       </div>
 
-      {/* Recent Achievements */}
       <RecentAchievementsSection
         achievements={unlockedAchievements.slice(0, 3)}
       />
 
-      {/* Next Achievement Preview */}
       {unlockedAchievements.length < allAchievements.length && (
         <div className="relative overflow-hidden rounded-3xl bg-linear-to-br from-primary-200 to-secondary-200 dark:bg-linear-to-br dark:from-primary-900 dark:to-secondary-900 p-4 sm:p-6 md:p-8 lg:p-6">
-          {/* Animated background glow */}
           <div className="absolute top-0 right-0 w-40 h-40 bg-linear-to-br from-orange-400/20 to-yellow-400/20 rounded-full blur-3xl animate-pulse"></div>
 
           <div className="relative">
@@ -283,7 +274,6 @@ export function DashboardPage() {
               to go.
             </p>
 
-            {/* Mini achievement icons preview */}
             <div className="flex items-center gap-2">
               <div className="flex -space-x-2">
                 {lockedAchievements.slice(0, 5).map((achievement, i) => (
@@ -313,7 +303,6 @@ export function DashboardPage() {
         </div>
       )}
 
-      {/* Category Filter */}
       {categories.length > 0 && (
         <div className="flex items-center gap-2 md:gap-4 min-w-0 w-full scrollbar-hide">
           <CategoryChips
@@ -325,7 +314,6 @@ export function DashboardPage() {
         </div>
       )}
 
-      {/* Featured Templates */}
       {habits && habits.length > 0 && <FeaturedTemplates />}
     </div>
   );

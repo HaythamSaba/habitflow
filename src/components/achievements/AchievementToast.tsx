@@ -25,7 +25,6 @@ export function AchievementToast({ achievement }: AchievementToastProps) {
     rarityColors.common;
 
   return (
-    // RESPONSIVE: Reduced padding on mobile (p-3), constrained width so it doesn't overflow
     // role="status": custom toasts don't get react-hot-toast's live region,
     // so announce the unlock to screen readers here
     <div
@@ -42,7 +41,6 @@ export function AchievementToast({ achievement }: AchievementToastProps) {
           {achievement.emoji}
         </div>
 
-        {/* Content */}
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
             <h3 className="font-bold text-gray-900 dark:text-gray-100 text-sm sm:text-base">

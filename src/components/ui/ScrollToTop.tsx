@@ -46,21 +46,17 @@ export function ScrollToTop({ containerRef }: ScrollToTopProps) {
       className="fixed bottom-20 right-4 sm:right-8 lg:bottom-8 w-12 h-12 bg-primary-600 hover:bg-primary-700 text-white rounded-full shadow-lg transition-all hover:scale-110 z-50 flex items-center justify-center"
       aria-label="Scroll to top"
     >
-      {/* Progress ring */}
       <svg 
         className="absolute w-13.5 h-13.5 -rotate-90"
         viewBox="0 0 48 48"
       >
-        {/* Background circle */}
         <circle
           cx="24"
           cy="24"
           r={radius}
-          // stroke="rgba(255,255,255,0.3)"
           strokeWidth="2"
           fill="none"
         />
-        {/* Progress circle */}
         <circle
           cx="24"
           cy="24"
@@ -75,7 +71,6 @@ export function ScrollToTop({ containerRef }: ScrollToTopProps) {
         />
       </svg>
       
-      {/* Arrow icon */}
       <ArrowUp className="w-5 h-5 relative z-10" />
     </button>
   );

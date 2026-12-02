@@ -93,7 +93,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   );
 }
 
-// Custom hook to use theme
 export function useTheme() {
   const context = useContext(ThemeContext);
   if (context === undefined) {

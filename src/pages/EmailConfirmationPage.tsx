@@ -42,7 +42,6 @@ export function EmailConfirmationPage() {
 
     setIsResending(true);
     try {
-      // Resend confirmation email
       const { error } = await supabase.auth.resend({
         type: "signup",
         email: email,
@@ -75,7 +74,6 @@ export function EmailConfirmationPage() {
       <div className="w-full max-w-md">
         <AuthBrand />
 
-        {/* Content */}
         <div className="text-center mb-6">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-3">
             Confirm Your Email
@@ -88,10 +86,8 @@ export function EmailConfirmationPage() {
           </p>
         </div>
 
-        {/* Steps Card */}
         <div className="rounded-3xl border border-gray-200 dark:border-gray-800 p-5 sm:p-6 lg:p-8 shadow-xl shadow-primary-200/50 dark:shadow-primary-950/50 bg-white dark:bg-gray-900 backdrop-blur-sm mb-6">
           <div className="space-y-4">
-            {/* Step 1 */}
             <div className="flex gap-4">
               <div className="shrink-0">
                 <div className="w-8 h-8 bg-primary-500 rounded-full flex items-center 
@@ -109,7 +105,6 @@ export function EmailConfirmationPage() {
               </div>
             </div>
 
-            {/* Step 2 */}
             <div className="flex gap-4">
               <div className="shrink-0">
                 <div className="w-8 h-8 bg-primary-500 rounded-full flex items-center 
@@ -127,7 +122,6 @@ export function EmailConfirmationPage() {
               </div>
             </div>
 
-            {/* Step 3 */}
             <div className="flex gap-4">
               <div className="shrink-0">
                 <div className="w-8 h-8 bg-primary-500 rounded-full flex items-center 
@@ -146,7 +140,6 @@ export function EmailConfirmationPage() {
             </div>
           </div>
 
-          {/* Info Box */}
           <div className="mt-6 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 
             dark:border-blue-800 rounded-lg flex gap-3">
             <AlertCircle className="w-5 h-5 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
@@ -156,7 +149,6 @@ export function EmailConfirmationPage() {
           </div>
         </div>
 
-        {/* Actions */}
         <div className="space-y-3">
           <Button
             variant="primary"
@@ -179,7 +171,6 @@ export function EmailConfirmationPage() {
           </Button>
         </div>
 
-        {/* Help Text */}
         <p className="text-center text-xs text-gray-500 dark:text-gray-400 mt-6">
           Didn't receive the email?{" "}
           <button

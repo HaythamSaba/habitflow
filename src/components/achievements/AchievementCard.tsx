@@ -19,7 +19,6 @@ export function AchievementCard({
   unlocked,
   progress = 0,
 }: AchievementCardProps) {
-  // Rarity colors
   const rarityColors = {
     common: "border-gray-300 bg-gray-50 dark:border-gray-600 dark:bg-gray-800",
     rare: "border-blue-300 bg-blue-50 dark:border-blue-600 dark:bg-blue-800",
@@ -40,16 +39,12 @@ export function AchievementCard({
           : "border-gray-200 dark:border-gray-700 bg-gray-100 dark:bg-gray-950"
       }`}
     >
-      {/* Locked overlay */}
       {!unlocked && (
         <div className="absolute top-2 right-2 sm:top-3 sm:right-3">
-          {/* RESPONSIVE: Smaller lock icon on mobile */}
           <span className="text-xl sm:text-2xl">🔒</span>
         </div>
       )}
 
-      {/* Achievement emoji */}
-      {/* RESPONSIVE: Reduced margin and emoji size on mobile */}
       <div className="text-center mb-2 sm:mb-3 lg:mb-4">
         <span
           className={`text-4xl sm:text-5xl lg:text-6xl ${unlocked ? "animate-fadeIn" : "grayscale opacity-50"}`}
@@ -58,8 +53,6 @@ export function AchievementCard({
         </span>
       </div>
 
-      {/* Achievement name */}
-      {/* RESPONSIVE: Smaller text on mobile, truncate if too long */}
       <h3
         className={`text-sm sm:text-base lg:text-lg font-bold text-center mb-1 sm:mb-2 line-clamp-2 ${
           unlocked ? "text-gray-900 dark:text-gray-100" : "text-gray-700 dark:text-gray-300"
@@ -68,8 +61,6 @@ export function AchievementCard({
         {achievement.name}
       </h3>
 
-      {/* Description */}
-      {/* RESPONSIVE: Smaller text, line-clamp-2 to prevent overflow on small cards */}
       <p
         className={`text-xs sm:text-sm text-center mb-2 sm:mb-3 lg:mb-4 line-clamp-2 ${
           unlocked
@@ -80,7 +71,6 @@ export function AchievementCard({
         {achievement.description}
       </p>
 
-      {/* Progress bar (only for locked) */}
       {!unlocked && progress > 0 && (
         <div className="mb-2 sm:mb-3">
           <div className="flex justify-between text-xs text-gray-600 dark:text-gray-400 mb-1">
@@ -96,7 +86,6 @@ export function AchievementCard({
         </div>
       )}
 
-      {/* Points reward */}
       <div className="flex items-center justify-center gap-1 sm:gap-2">
         <span className="text-yellow-500">⭐</span>
         <span
@@ -110,8 +99,6 @@ export function AchievementCard({
         </span>
       </div>
 
-      {/* Rarity badge */}
-      {/* RESPONSIVE: Smaller badge on mobile, positioned tighter */}
       <div className="absolute top-2 left-2 sm:top-3 sm:left-3">
         <span
           className={`text-xs px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-full font-semibold ${

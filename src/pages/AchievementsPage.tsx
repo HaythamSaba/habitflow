@@ -37,19 +37,16 @@ export function AchievementsPage() {
     [completions, maxStreak, totalPoints, habits],
   );
 
-  // Calculate progress for all achievements
   const progressMap = useMemo(
     () => calculateAchievementProgress(allAchievements, unlockedIds, stats),
     [allAchievements, unlockedIds, stats],
   );
 
-  // Filter achievements by category
   const filteredAchievements = useMemo(() => {
     if (selectedCategory === "all") return allAchievements;
     return allAchievements.filter((a) => a.category === selectedCategory);
   }, [allAchievements, selectedCategory]);
 
-  // Group achievements
   const unlockedAchievements = filteredAchievements.filter((a) =>
     unlockedIds.includes(a.id),
   );
@@ -61,7 +58,6 @@ export function AchievementsPage() {
       (a, b) => (progressMap.get(b.id) || 0) - (progressMap.get(a.id) || 0),
     );
 
-  // Calculate stats
   const totalCount = allAchievements.length;
   const unlockedCount = unlockedIds.length;
   const completionPercentage = Math.round((unlockedCount / totalCount) * 100);
@@ -100,21 +96,15 @@ export function AchievementsPage() {
   }
 
   return (
-    // RESPONSIVE: overflow-x-hidden prevents horizontal scroll on small screens
     <div className="space-y-4 md:space-y-6 lg:space-y-8 overflow-x-hidden p-4 sm:p-6">
-      {/* Header */}
       <PageHeader
         title="Achievements"
         description="Milestones you've reached, and what's next."
       />
 
-      {/* Stats Overview */}
-      {/* RESPONSIVE: Reduced padding on mobile (p-3 sm:p-4) → desktop (lg:p-6) */}
       <Card className="p-3 sm:p-4 lg:p-6 shadow-none">
-        {/* RESPONSIVE: Stack on very small screens, row on sm+ */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-3 md:mb-4 gap-2">
           <div>
-            {/* RESPONSIVE: Smaller subheading on mobile */}
             <h2 className="text-base sm:text-lg lg:text-xl font-bold text-gray-900 dark:text-gray-100">
               Your Progress
             </h2>
@@ -122,14 +112,11 @@ export function AchievementsPage() {
               {unlockedCount} of {totalCount} achievements unlocked
             </p>
           </div>
-          {/* RESPONSIVE: Smaller percentage on mobile */}
           <div className="text-2xl sm:text-3xl lg:text-4xl font-bold text-primary-700 dark:text-primary-400 shrink-0">
             {completionPercentage}%
           </div>
         </div>
 
-        {/* Progress bar */}
-        {/* RESPONSIVE: Slightly thinner on mobile (h-3) → desktop (h-4) */}
         <div className="w-full bg-gray-200 dark:bg-gray-800 rounded-full h-3 md:h-4 overflow-hidden">
           <div
             className="bg-primary-500 h-full transition-all duration-500"
@@ -138,7 +125,6 @@ export function AchievementsPage() {
         </div>
       </Card>
 
-      {/* Category Filter */}
       <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-1 -mb-1">
         {["all", "completion", "streak", "points", "habit", "special"].map(
           (category) => (
@@ -157,15 +143,11 @@ export function AchievementsPage() {
         )}
       </div>
 
-      {/* Unlocked Achievements */}
       {unlockedAchievements.length > 0 && (
         <div className="mt-6">
-          {/* RESPONSIVE: Smaller section heading on mobile */}
           <h2 className="text-lg sm:text-xl lg:text-2xl font-bold text-gray-900 dark:text-gray-100 mb-3 md:mb-4">
             Unlocked ({unlockedAchievements.length})
           </h2>
-          {/* RESPONSIVE: 1 col on mobile → 2 on md → 3 on lg → 4 on xl
-              Reduced gap on mobile (gap-3) → desktop (gap-4 lg:gap-6) */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-4 lg:gap-6">
             {unlockedAchievements.map((achievement) => (
               <AchievementCard
@@ -179,7 +161,6 @@ export function AchievementsPage() {
         </div>
       )}
 
-      {/* Locked Achievements */}
       {lockedAchievements.length > 0 && (
         <div className="mt-6">
           <h2 className="text-lg sm:text-xl lg:text-2xl font-bold text-gray-900 dark:text-gray-100 mb-3 md:mb-4">
@@ -198,9 +179,7 @@ export function AchievementsPage() {
         </div>
       )}
 
-      {/* Empty state */}
       {filteredAchievements.length === 0 && (
-        // RESPONSIVE: Less vertical padding on mobile
         <div className="text-center py-8 md:py-12">
           <p className="text-gray-500 text-base md:text-lg">
             No achievements in this category yet!

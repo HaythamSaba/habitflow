@@ -17,7 +17,6 @@ export function CategoryManager() {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
 
-  // Count habits per category
   const getHabitCount = (categoryId: string) => {
     return (
       habits?.filter((habit) => habit.category_id === categoryId).length || 0
@@ -56,7 +55,6 @@ export function CategoryManager() {
 
   return (
     <div className="space-y-4 sm:space-y-6">
-      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h3 className="text-base sm:text-lg font-bold text-gray-900 dark:text-gray-100">
@@ -77,7 +75,6 @@ export function CategoryManager() {
         </Button>
       </div>
 
-      {/* Categories List */}
       {categories.length > 0 ? (
         <div className="space-y-2 sm:space-y-3">
           {categories.map((category) => {
@@ -88,7 +85,6 @@ export function CategoryManager() {
                 key={category.id}
                 className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 p-3 sm:p-3 rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 hover:shadow-md transition-shadow"
               >
-                {/* Category Info */}
                 <div className="flex items-center gap-2 sm:gap-3 min-w-0">
                   <div
                     className="w-9 h-9 sm:w-12 sm:h-12 rounded-lg flex items-center justify-center text-lg sm:text-2xl shrink-0"
@@ -112,7 +108,6 @@ export function CategoryManager() {
                   </div>
                 </div>
 
-                {/* Actions */}
                 <div className="flex items-center gap-1 sm:gap-2 shrink-0 self-end sm:self-auto">
                   <Button
                     variant="ghost"
@@ -159,7 +154,6 @@ export function CategoryManager() {
         </div>
       )}
 
-      {/* Modals */}
       <CreateCategoryModal
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}

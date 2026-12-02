@@ -10,7 +10,6 @@ export function AchievementCountCard({
   unlocked,
   total,
 }: AchievementCountCardProps) {
-  // Dynamic description based on progress
   const getDescription = () => {
     if (unlocked === 0) return "Your first one is a check-in away";
     if (unlocked < 5) return "A good start";

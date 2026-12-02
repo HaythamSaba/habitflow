@@ -20,7 +20,6 @@ export function useUserStats() {
     enabled: !!user,
   });
 
-  // Calculate derived data
   const totalPoints = stats?.total_points || 0;
   const currentLevel = useMemo(
     () => calculateLevel(totalPoints),
