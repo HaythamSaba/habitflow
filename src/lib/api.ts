@@ -200,8 +200,9 @@ export async function getUserAchievements(userId: string) {
 /**
  * Unlocks an achievement for the signed-in user and adds its bonus points,
  * in one database transaction (unlock_achievement in schema.sql). The server
- * reads the points from the achievements table. Resolves to false when it
- * was already unlocked.
+ * re-checks the condition against saved data and reads the points from the
+ * achievements table; it throws "Achievement not earned yet" if the check
+ * fails. Resolves to false when it was already unlocked.
  */
 export async function unlockAchievement(achievementId: string): Promise<boolean> {
   const { data, error } = await supabase.rpc("unlock_achievement", {

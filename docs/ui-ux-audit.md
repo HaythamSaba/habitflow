@@ -81,7 +81,7 @@ Mark items as they are fixed so work can resume in a new session.
 | R17 | No account deletion or data export | M | Done (Settings → Account: JSON export of all user tables, paged; "Delete account" behind type-DELETE, via delete_my_account() RPC — run the new SQL in Supabase) |
 | R18 | Completion history capped at 1,000 rows | S | Done (useAllCompletions paged with the shared fetchAllPages, ordered by completed_at then id) |
 | R19 | Users can set their own points | S–M | Done (increment_user_points and the user_stats / user_achievements write policies removed; unlock_achievement RPC unlocks and pays the bonus from the achievements table in one transaction; check_in / undo_check_in now SECURITY DEFINER; run the new SQL in Supabase) |
-| R20 | Achievements can be unlocked without being earned | L | Partly done (step 1: check-in data can't be faked: completions written only by check_in / undo_check_in, check_in capped at the daily target per local day, server-set habit created_at, target_count 1–10 in the DB, profile time zone saved by the app; step 2, checking each condition in unlock_achievement, still open) |
+| R20 | Achievements can be unlocked without being earned | L | Done (step 1: check-ins writable only via check_in / undo_check_in, daily target cap per local day, server-set created_at, target_count 1–10, profile time zone; step 2: unlock_achievement re-checks every condition in SQL (achievement_value, habit_current_streak with freezes), matched against the TypeScript rules on 300 random histories in PGlite) |
 
 ---
 
@@ -647,7 +647,7 @@ The re-read also found these, but they fall under decisions already made, so the
 ### R20. Achievements can be unlocked without being earned
 - **Problem:** `unlock_achievement` (`src/supabase/schema.sql`) trusts the browser's decision that an achievement was earned. The data a server check would need could also be faked: RLS allowed direct inserts and deletes on `completions`, `check_in` had no daily cap (each call +10 points), and `habits.created_at` was sent and editable by the client.
 - **Why it matters:** Points, levels and achievements are the app's reward system; if they can be farmed from the console they mean nothing.
-- **Solution:** Step 1 (done): make check-in data trustworthy. Completions are written only by `check_in` / `undo_check_in`; `check_in` refuses check-ins past `target_count` for the user's local day (time zone from `user_profiles.timezone`, saved by `useSyncTimeZone`); `created_at` is set by a trigger; `target_count` is limited to 1–10. Step 2: check every condition (totals, streaks with freezes, early/late, perfect day, speed) inside `unlock_achievement`.
+- **Solution:** Step 1 (done): make check-in data trustworthy. Completions are written only by `check_in` / `undo_check_in`; `check_in` refuses check-ins past `target_count` for the user's local day (time zone from `user_profiles.timezone`, saved by `useSyncTimeZone`); `created_at` is set by a trigger; `target_count` is limited to 1–10. Step 2 (done): `unlock_achievement` re-checks the condition from saved data (`achievement_value`, `habit_current_streak`), a SQL copy of `lib/achievements.ts` and `lib/streaks.ts`; the constants must be kept in sync.
 - **Effort:** L
 
 ## Top 3 for a portfolio review (round 3)

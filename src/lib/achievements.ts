@@ -1,6 +1,9 @@
 import { Completion, Habit } from "@/types";
 import { toDayKey } from "./dates";
 
+// The server re-checks every condition before unlocking (achievement_value in
+// src/supabase/schema.sql). Keep its numbers in sync with the ones here:
+// 5 minutes, 5 habits for a perfect day, before 8 AM, from 10 PM.
 const SPEED_COMPLETION_WINDOW_MS = 5 * 60 * 1000; // 5 minutes
 
 interface Achievement {

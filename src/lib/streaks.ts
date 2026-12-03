@@ -24,7 +24,11 @@ import { nextDayKey, previousDayKey, toDayKey, weekStartKey } from "./dates";
  *   schedules aren't defined yet; when they are, add their rules here.
  */
 
-/** First local day a streak freeze can cover (the day R8 shipped). */
+/**
+ * First local day a streak freeze can cover (the day R8 shipped). The
+ * server's copy of these rules (habit_current_streak in
+ * src/supabase/schema.sql) uses the same date; change both together.
+ */
 export const STREAK_FREEZE_START = "2026-11-17";
 
 type StreakHabit = Pick<Habit, "id" | "target_count">;

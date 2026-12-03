@@ -264,13 +264,185 @@ CREATE TRIGGER on_auth_user_created
 -- RPC FUNCTIONS
 -- ============================================
 
+-- ============================================
+-- ACHIEVEMENT CONDITIONS
+-- ============================================
+
+-- Server copy of the unlock rules in src/lib/achievements.ts and the streak
+-- rules in src/lib/streaks.ts, so unlock_achievement can refuse an
+-- achievement that wasn't earned. Keep both sides in sync: 8 AM, 10 PM,
+-- 5 habits for a perfect day, 5 minutes for speed and the 2026-11-17 freeze
+-- start mirror constants in those files. Days are the user's local days
+-- (user_profiles.timezone). These helpers read the signed-in user's data
+-- (auth.uid()) and only unlock_achievement may call them (see REVOKE below).
+
+CREATE OR REPLACE FUNCTION public.user_time_zone()
+RETURNS TEXT
+LANGUAGE sql
+STABLE
+SET search_path = public
+AS $$
+  SELECT COALESCE(
+    (SELECT timezone FROM user_profiles WHERE user_id = auth.uid()),
+    'UTC'
+  );
+$$;
+
+-- Current streak of one habit, as getHabitStreaks().current: consecutive
+-- local days with the daily target met, ending today (or yesterday while
+-- today is still open). The earliest single missed day in each Mon–Sun week
+-- that sits between two completed days (or right before today) is frozen:
+-- it keeps the streak going but doesn't add to it.
+CREATE OR REPLACE FUNCTION public.habit_current_streak(
+  p_habit_id UUID,
+  p_target INTEGER,
+  p_tz TEXT
+)
+RETURNS INTEGER
+LANGUAGE plpgsql
+STABLE
+SET search_path = public
+AS $$
+DECLARE
+  freeze_start CONSTANT DATE := DATE '2026-11-17';
+  today_local DATE := (NOW() AT TIME ZONE p_tz)::date;
+  done_days DATE[];
+  frozen_days DATE[];
+  cursor_day DATE;
+  streak INTEGER := 0;
+BEGIN
+  SELECT COALESCE(array_agg(day_key), '{}') INTO done_days
+  FROM (
+    SELECT (completed_at AT TIME ZONE p_tz)::date AS day_key
+    FROM completions
+    WHERE habit_id = p_habit_id
+    GROUP BY 1
+    HAVING COUNT(*) >= GREATEST(COALESCE(p_target, 1), 1)
+  ) met;
+
+  SELECT COALESCE(array_agg(missed), '{}') INTO frozen_days
+  FROM (
+    SELECT DISTINCT ON (date_trunc('week', missed)) missed
+    FROM (SELECT done_day + 1 AS missed FROM unnest(done_days) AS done_day) gaps
+    WHERE NOT (missed = ANY (done_days))
+      AND missed >= freeze_start
+      AND missed < today_local
+      AND (missed + 1 = today_local OR (missed + 1) = ANY (done_days))
+    ORDER BY date_trunc('week', missed), missed
+  ) bridged;
+
+  cursor_day := CASE
+    WHEN today_local = ANY (done_days) THEN today_local
+    ELSE today_local - 1
+  END;
+
+  WHILE cursor_day = ANY (done_days) OR cursor_day = ANY (frozen_days) LOOP
+    IF cursor_day = ANY (done_days) THEN
+      streak := streak + 1;
+    END IF;
+    cursor_day := cursor_day - 1;
+  END LOOP;
+
+  RETURN streak;
+END;
+$$;
+
+-- The value an achievement's condition_value is compared with, as
+-- checkAchievementCondition computes it. Like the app, archived habits are
+-- left out of streaks, habit counts, perfect days and the speed check;
+-- totals and early/late check-ins include them. Unknown types count as 0.
+CREATE OR REPLACE FUNCTION public.achievement_value(p_condition_type TEXT)
+RETURNS INTEGER
+LANGUAGE plpgsql
+STABLE
+SET search_path = public
+AS $$
+DECLARE
+  uid UUID := auth.uid();
+  tz TEXT := public.user_time_zone();
+  active_habits INTEGER;
+  result INTEGER := 0;
+BEGIN
+  CASE p_condition_type
+    WHEN 'total_completions' THEN
+      SELECT COUNT(*) INTO result FROM completions WHERE user_id = uid;
+
+    WHEN 'total_points' THEN
+      SELECT total_points INTO result FROM user_stats WHERE user_id = uid;
+
+    WHEN 'total_habits' THEN
+      SELECT COUNT(*) INTO result
+      FROM habits WHERE user_id = uid AND archived IS NOT TRUE;
+
+    WHEN 'current_streak' THEN
+      SELECT MAX(public.habit_current_streak(id, target_count, tz)) INTO result
+      FROM habits WHERE user_id = uid AND archived IS NOT TRUE;
+
+    WHEN 'early_completion' THEN
+      SELECT COUNT(*) INTO result FROM (
+        SELECT 1 FROM completions
+        WHERE user_id = uid
+          AND EXTRACT(HOUR FROM completed_at AT TIME ZONE tz) < 8
+        LIMIT 1
+      ) early;
+
+    WHEN 'late_completion' THEN
+      SELECT COUNT(*) INTO result FROM (
+        SELECT 1 FROM completions
+        WHERE user_id = uid
+          AND EXTRACT(HOUR FROM completed_at AT TIME ZONE tz) >= 22
+        LIMIT 1
+      ) late;
+
+    WHEN 'perfect_day' THEN
+      -- Every active habit checked in at least once on one local day,
+      -- with at least 5 active habits
+      SELECT COUNT(*) INTO active_habits
+      FROM habits WHERE user_id = uid AND archived IS NOT TRUE;
+
+      IF active_habits >= 5 THEN
+        SELECT COUNT(*) INTO result FROM (
+          SELECT 1
+          FROM completions c
+          JOIN habits h ON h.id = c.habit_id
+          WHERE c.user_id = uid AND h.archived IS NOT TRUE
+          GROUP BY (c.completed_at AT TIME ZONE tz)::date
+          HAVING COUNT(DISTINCT c.habit_id) >= active_habits
+          LIMIT 1
+        ) perfect;
+      END IF;
+
+    WHEN 'speed_completion' THEN
+      -- An active habit first checked in within 5 minutes of its creation
+      SELECT COUNT(*) INTO result FROM (
+        SELECT 1
+        FROM habits h
+        JOIN completions c ON c.habit_id = h.id
+        WHERE h.user_id = uid AND h.archived IS NOT TRUE
+        GROUP BY h.id, h.created_at
+        HAVING MIN(c.completed_at) - h.created_at <= INTERVAL '5 minutes'
+        LIMIT 1
+      ) speedy;
+
+    ELSE
+      result := 0;
+  END CASE;
+
+  RETURN COALESCE(result, 0);
+END;
+$$;
+
+REVOKE EXECUTE ON FUNCTION public.user_time_zone() FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.habit_current_streak(UUID, INTEGER, TEXT) FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.achievement_value(TEXT) FROM PUBLIC, anon, authenticated;
+
 -- Unlock one achievement and add its bonus points, in one transaction.
 -- The points come from the achievements table, never from the client, and
 -- UNIQUE (user_id, achievement_id) means each achievement pays out once.
 -- SECURITY DEFINER because users can't write user_achievements or
 -- user_stats themselves; everything is scoped to auth.uid().
--- Whether the achievement was earned is still decided in the browser
--- (src/lib/achievements.ts).
+-- The condition is checked here from saved data (achievement_value), so
+-- an achievement that wasn't earned is refused even if a client asks.
 -- Returns true if this call unlocked it, false if it was already unlocked.
 -- Replaces increment_user_points, which let a client add any amount.
 DROP FUNCTION IF EXISTS public.increment_user_points(UUID, INTEGER);
@@ -283,16 +455,30 @@ SET search_path = public
 AS $$
 DECLARE
   reward INTEGER;
+  required_type TEXT;
+  required_value INTEGER;
 BEGIN
   IF auth.uid() IS NULL THEN
     RAISE EXCEPTION 'Not authenticated';
   END IF;
 
-  SELECT points_reward INTO reward
+  SELECT points_reward, condition_type, condition_value
+  INTO reward, required_type, required_value
   FROM achievements WHERE id = p_achievement_id;
 
   IF NOT FOUND THEN
     RAISE EXCEPTION 'Achievement not found';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM user_achievements
+    WHERE user_id = auth.uid() AND achievement_id = p_achievement_id
+  ) THEN
+    RETURN FALSE;
+  END IF;
+
+  IF public.achievement_value(required_type) < required_value THEN
+    RAISE EXCEPTION 'Achievement not earned yet';
   END IF;
 
   INSERT INTO user_achievements (user_id, achievement_id, unlocked_at, progress)

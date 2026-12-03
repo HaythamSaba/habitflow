@@ -15,7 +15,7 @@
 ### 🎮 Gamification System
 
 - **Points & Experience** - Earn XP for completing habits and level up your profile
-- **Achievement System** - Unlock achievements for milestones: streaks, total check-ins, points, early or late check-ins and perfect days, checked against saved data once a check-in is confirmed
+- **Achievement System** - Unlock achievements for milestones: streaks, total check-ins, points, early or late check-ins and perfect days, checked against saved data once a check-in is confirmed and verified again by the database before unlocking
 - **Streak Tracking** - Build momentum with visual streak counters and fire emojis
 - **Streak Freeze** - One automatic freeze per habit each week bridges a single missed day, so one slip doesn't reset a streak
 - **Level Progression** - 11 levels from Beginner (🌱) to Mythic (🔮), on a curve that lasts about a year
