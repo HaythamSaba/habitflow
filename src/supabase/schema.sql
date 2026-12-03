@@ -46,7 +46,10 @@ CREATE TABLE habits (
   color TEXT NOT NULL,
   frequency TEXT NOT NULL CHECK (frequency IN ('daily', 'weekly', 'custom')),
   frequency_days INTEGER[],
-  target_count INTEGER DEFAULT 1,
+  -- 1–10, same as the habit form (src/constants/habits.ts); check_in caps
+  -- each day's check-ins at this number
+  target_count INTEGER DEFAULT 1 CONSTRAINT habits_target_count_range
+    CHECK (target_count BETWEEN 1 AND 10),
   archived BOOLEAN DEFAULT false,
   position INTEGER DEFAULT 0,
   created_at TIMESTAMPTZ DEFAULT NOW(),
@@ -155,14 +158,11 @@ CREATE POLICY "Users can delete own habits" ON habits
   FOR DELETE USING (auth.uid() = user_id);
 
 -- Completions Policies
+-- Read-only for users: check-ins are added by check_in (which enforces the
+-- time window and the daily target) and removed by undo_check_in, each
+-- together with its points. Deleting a habit still cascades to them.
 CREATE POLICY "Users can view own completions" ON completions
   FOR SELECT USING (auth.uid() = user_id);
-
-CREATE POLICY "Users can create own completions" ON completions
-  FOR INSERT WITH CHECK (auth.uid() = user_id);
-
-CREATE POLICY "Users can delete own completions" ON completions
-  FOR DELETE USING (auth.uid() = user_id);
 
 -- Categories Policies
 CREATE POLICY "Users can view own categories" ON categories
@@ -205,6 +205,39 @@ CREATE TRIGGER update_habits_updated_at BEFORE UPDATE ON habits
 
 CREATE TRIGGER update_user_profiles_updated_at BEFORE UPDATE ON user_profiles
   FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- A habit's created_at is set by the server and never changes: check_in
+-- refuses check-ins from before it, so a client mustn't be able to backdate it.
+CREATE OR REPLACE FUNCTION public.keep_server_created_at()
+RETURNS TRIGGER AS $$
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    NEW.created_at := NOW();
+  ELSE
+    NEW.created_at := OLD.created_at;
+  END IF;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER habits_server_created_at BEFORE INSERT OR UPDATE ON habits
+  FOR EACH ROW EXECUTE FUNCTION public.keep_server_created_at();
+
+-- check_in uses the profile's time zone to find the user's local day, so
+-- reject names Postgres doesn't know instead of failing every check-in later.
+CREATE OR REPLACE FUNCTION public.validate_timezone()
+RETURNS TRIGGER AS $$
+BEGIN
+  IF NEW.timezone IS NOT NULL THEN
+    PERFORM NOW() AT TIME ZONE NEW.timezone;
+  END IF;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER user_profiles_valid_timezone
+  BEFORE INSERT OR UPDATE OF timezone ON user_profiles
+  FOR EACH ROW EXECUTE FUNCTION public.validate_timezone();
 
 -- Auto-create user profile and stats on signup
 CREATE OR REPLACE FUNCTION public.handle_new_user()
@@ -301,6 +334,10 @@ GRANT EXECUTE ON FUNCTION public.unlock_achievement(UUID) TO authenticated;
 -- time zone, so it only enforces a window wide enough for any zone:
 -- not in the future, at most 48 hours back, and not before the habit existed.
 -- The old one-argument version is dropped so the call isn't ambiguous.
+--
+-- A day takes at most target_count check-ins per habit, counted in the user's
+-- local day (user_profiles.timezone, saved by the app). The habit row is
+-- locked first, so two check-ins sent at once can't both pass that check.
 DROP FUNCTION IF EXISTS public.check_in(UUID);
 
 CREATE OR REPLACE FUNCTION public.check_in(
@@ -315,13 +352,18 @@ AS $$
 DECLARE
   new_row completions;
   habit_created_at TIMESTAMPTZ;
+  habit_target INTEGER;
+  user_tz TEXT;
+  local_day TIMESTAMP;
+  done_that_day INTEGER;
 BEGIN
   IF auth.uid() IS NULL THEN
     RAISE EXCEPTION 'Not authenticated';
   END IF;
 
-  SELECT created_at INTO habit_created_at
-  FROM habits WHERE id = p_habit_id AND user_id = auth.uid();
+  SELECT created_at, target_count INTO habit_created_at, habit_target
+  FROM habits WHERE id = p_habit_id AND user_id = auth.uid()
+  FOR UPDATE;
 
   IF NOT FOUND THEN
     RAISE EXCEPTION 'Habit not found';
@@ -338,6 +380,23 @@ BEGIN
 
   IF p_completed_at < habit_created_at THEN
     RAISE EXCEPTION 'Check-in is before the habit was created';
+  END IF;
+
+  SELECT timezone INTO user_tz FROM user_profiles WHERE user_id = auth.uid();
+  user_tz := COALESCE(user_tz, 'UTC');
+
+  -- Local calendar day of the check-in; its bounds are computed in local
+  -- time, so days with a DST change (23 or 25 hours) are handled
+  local_day := date_trunc('day', p_completed_at AT TIME ZONE user_tz);
+
+  SELECT COUNT(*) INTO done_that_day
+  FROM completions
+  WHERE habit_id = p_habit_id
+    AND completed_at >= local_day AT TIME ZONE user_tz
+    AND completed_at < (local_day + INTERVAL '1 day') AT TIME ZONE user_tz;
+
+  IF done_that_day >= COALESCE(habit_target, 1) THEN
+    RAISE EXCEPTION 'Daily target already reached';
   END IF;
 
   INSERT INTO completions (habit_id, user_id, completed_at)

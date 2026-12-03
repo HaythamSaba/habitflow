@@ -4,6 +4,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import { useAuth } from "@/hooks/useAuth";
 import { useCheckAchievements } from "@/hooks/useCheckAchievements";
+import { useSyncTimeZone } from "@/hooks/useSyncTimeZone";
 import { Toaster } from "react-hot-toast";
 import { ComponentType, lazy, Suspense } from "react";
 
@@ -79,6 +80,7 @@ function AppContent() {
 
   // Check for newly unlocked achievements on every page, not just /achievements
   useCheckAchievements();
+  useSyncTimeZone();
 
   // Toasts are styled inline by react-hot-toast, so follow the theme here
   const { theme } = useTheme();

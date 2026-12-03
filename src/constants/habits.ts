@@ -41,6 +41,7 @@ export const habitSchema = z.object({
   icon: z.string().min(1, "Please select an icon"),
   color: z.string().min(1, "Please select a color"),
   frequency: z.enum(["daily", "weekly", "custom"]),
+  // The database enforces the same 1–10 range (habits_target_count_range)
   target_count: z.number().min(1).max(10),
   category_id: z.string().optional().nullable(),
 });

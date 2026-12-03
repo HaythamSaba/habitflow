@@ -2,6 +2,20 @@ import { Category, Completion } from "@/types";
 import { supabase } from "./supabase";
 import { getLocalDayRange } from "./dates";
 
+/**
+ * Saves the browser's IANA time zone (e.g. "Europe/Berlin") on the profile
+ * when it differs. check_in uses it to find the user's local day.
+ */
+export async function syncUserTimeZone(userId: string, timeZone: string): Promise<void> {
+  const { error } = await supabase
+    .from("user_profiles")
+    .update({ timezone: timeZone })
+    .eq("user_id", userId)
+    .neq("timezone", timeZone);
+
+  if (error) throw new Error(error.message);
+}
+
 export async function getHabits(userId: string | undefined) {
   const { data, error } = await supabase
     .from("habits")
@@ -38,7 +52,6 @@ export async function createHabit(
       category_id: habitData.category_id || null,
       archived: false,
       position: 0,
-      created_at: new Date().toISOString(),
     })
     .select()
     .single();
