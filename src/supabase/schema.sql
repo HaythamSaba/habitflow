@@ -272,7 +272,8 @@ CREATE TRIGGER on_auth_user_created
 -- rules in src/lib/streaks.ts, so unlock_achievement can refuse an
 -- achievement that wasn't earned. Keep both sides in sync: 8 AM, 10 PM,
 -- 5 habits for a perfect day, 5 minutes for speed and the 2026-11-17 freeze
--- start mirror constants in those files. Days are the user's local days
+-- start mirror constants in those files; schema.test.ts fails if the two
+-- sides disagree. Days are the user's local days
 -- (user_profiles.timezone). These helpers read the signed-in user's data
 -- (auth.uid()) and only unlock_achievement may call them (see REVOKE below).
 

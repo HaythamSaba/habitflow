@@ -27,7 +27,8 @@ import { nextDayKey, previousDayKey, toDayKey, weekStartKey } from "./dates";
 /**
  * First local day a streak freeze can cover (the day R8 shipped). The
  * server's copy of these rules (habit_current_streak in
- * src/supabase/schema.sql) uses the same date; change both together.
+ * src/supabase/schema.sql) uses the same date; change both together
+ * (src/supabase/schema.test.ts fails if they differ).
  */
 export const STREAK_FREEZE_START = "2026-11-17";
 

@@ -81,7 +81,7 @@ Mark items as they are fixed so work can resume in a new session.
 | R17 | No account deletion or data export | M | Done (Settings → Account: JSON export of all user tables, paged; "Delete account" behind type-DELETE, via delete_my_account() RPC — run the new SQL in Supabase) |
 | R18 | Completion history capped at 1,000 rows | S | Done (useAllCompletions paged with the shared fetchAllPages, ordered by completed_at then id) |
 | R19 | Users can set their own points | S–M | Done (increment_user_points and the user_stats / user_achievements write policies removed; unlock_achievement RPC unlocks and pays the bonus from the achievements table in one transaction; check_in / undo_check_in now SECURITY DEFINER; run the new SQL in Supabase) |
-| R20 | Achievements can be unlocked without being earned | L | Done (step 1: check-ins writable only via check_in / undo_check_in, daily target cap per local day, server-set created_at, target_count 1–10, profile time zone; step 2: unlock_achievement re-checks every condition in SQL (achievement_value, habit_current_streak with freezes), matched against the TypeScript rules on 300 random histories in PGlite) |
+| R20 | Achievements can be unlocked without being earned | L | Done (step 1: check-ins writable only via check_in / undo_check_in, daily target cap per local day, server-set created_at, target_count 1–10, profile time zone; step 2: unlock_achievement re-checks every condition in SQL (achievement_value, habit_current_streak with freezes), kept in sync by src/supabase/schema.test.ts, which runs schema.sql in PGlite and compares it with the TypeScript rules) |
 
 ---
 

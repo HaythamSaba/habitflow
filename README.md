@@ -82,7 +82,7 @@ Here you can find some screenshots from the project : https://imgur.com/a/StKWS7
 ### Development & Deployment
 
 - **Vite** - Fast build tool and dev server, with route-level code splitting
-- **Vitest** - Unit tests for the core logic (streaks, analytics, achievements, levels, dates, paging)
+- **Vitest** - Unit tests for the core logic (streaks, analytics, achievements, levels, dates, paging), plus database tests that run `schema.sql` in PGlite (Postgres in WebAssembly) to check permissions and that the SQL achievement rules match the app's
 - **Vercel** - Continuous deployment and hosting
 - **ESLint** - Code quality
 - **Git & GitHub** - Version control
@@ -181,7 +181,7 @@ Create a `.env.local` file in the project root with your Supabase credentials
 ### Run Tests
 
 ```bash
-npm test         # Vitest: streaks, analytics, achievements, levels, dates, paging
+npm test         # Vitest: core logic, plus schema.sql in PGlite (no Supabase needed)
 ```
 
 ### Build for Production
