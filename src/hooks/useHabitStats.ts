@@ -5,7 +5,7 @@ import { getHabitFrozenDayKeys, getHabitStreaks } from '@/lib/streaks';
 import { getHabitRate } from '@/lib/analytics';
 import { toDayKey } from '@/lib/dates';
 
-export interface SparklineDay {
+interface SparklineDay {
   /** Local day key, e.g. "2026-10-18" */
   dayKey: string;
   /** One-letter weekday for the axis, e.g. "M" */

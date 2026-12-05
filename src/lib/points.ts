@@ -1,6 +1,6 @@
 export const POINTS_PER_COMPLETION = 10;
 
-export interface LevelData {
+interface LevelData {
   level: number;
   /** Points needed to reach this level */
   minPoints: number;

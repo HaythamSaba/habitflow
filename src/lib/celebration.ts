@@ -1,6 +1,6 @@
 import { create } from "zustand";
 
-export interface ConfettiParticle {
+interface ConfettiParticle {
   id: number;
   /** Final offset from the burst origin, in px */
   x: number;

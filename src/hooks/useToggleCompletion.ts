@@ -24,7 +24,7 @@ import { toast } from "react-hot-toast";
  * is set only for a missed day logged late (yesterday, audit R1); without it
  * the check-in is for now.
  */
-export type ToggleCompletionVariables =
+type ToggleCompletionVariables =
   | { habit: Habit; action: "add"; completedAt?: string }
   | {
       habit: Habit;

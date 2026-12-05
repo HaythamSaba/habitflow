@@ -2,7 +2,7 @@ import { create } from "zustand";
 
 export type ConfirmVariant = "danger" | "warning" | "info";
 
-export interface ConfirmOptions {
+interface ConfirmOptions {
   title: string;
   message: string;
   confirmText?: string;

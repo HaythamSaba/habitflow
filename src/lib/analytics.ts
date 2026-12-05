@@ -161,7 +161,7 @@ export function rateToHeatmapLevel(rate: number | null): HeatmapLevel {
   return 4;
 }
 
-export interface TodayProgress {
+interface TodayProgress {
   /** Habits whose daily target is met today */
   completed: number;
   total: number;

@@ -21,7 +21,7 @@ import { getBestStreaks } from "./streaks";
 const isSaved = (completion: Pick<Completion, "id">) =>
   !completion.id.startsWith("temp-");
 
-export interface UnlockedAchievement {
+interface UnlockedAchievement {
   id: string;
   name: string;
   emoji: string;

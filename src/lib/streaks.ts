@@ -35,7 +35,7 @@ export const STREAK_FREEZE_START = "2026-11-17";
 type StreakHabit = Pick<Habit, "id" | "target_count">;
 type StreakCompletion = Pick<Completion, "habit_id" | "completed_at">;
 
-export interface HabitStreaks {
+interface HabitStreaks {
   current: number;
   longest: number;
 }

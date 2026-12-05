@@ -6,7 +6,7 @@
  * use HABIT_ICONS names and HABIT_COLORS values so the created habits look
  * right everywhere.
  */
-export interface StarterHabit {
+interface StarterHabit {
   key: string;
   name: string;
   description: string;
