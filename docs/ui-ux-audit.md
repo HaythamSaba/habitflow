@@ -82,6 +82,7 @@ Mark items as they are fixed so work can resume in a new session.
 | R18 | Completion history capped at 1,000 rows | S | Done (useAllCompletions paged with the shared fetchAllPages, ordered by completed_at then id) |
 | R19 | Users can set their own points | S–M | Done (increment_user_points and the user_stats / user_achievements write policies removed; unlock_achievement RPC unlocks and pays the bonus from the achievements table in one transaction; check_in / undo_check_in now SECURITY DEFINER; run the new SQL in Supabase) |
 | R20 | Achievements can be unlocked without being earned | L | Done (step 1: check-ins writable only via check_in / undo_check_in, daily target cap per local day, server-set created_at, target_count 1–10, profile time zone; step 2: unlock_achievement re-checks every condition in SQL (achievement_value, habit_current_streak with freezes), kept in sync by src/supabase/schema.test.ts, which runs schema.sql in PGlite and compares it with the TypeScript rules) |
+| R21 | Seed achievement definitions | S | Done (src/supabase/seed.sql: 23 achievements across the 5 Achievements-page categories and all 8 rule types, upserted by key so it's safe to re-run; checked by src/supabase/seed.test.ts; README setup runs schema.sql then seed.sql) |
 
 ---
 
@@ -560,6 +561,12 @@ The re-read also found these, but they fall under decisions already made, so the
 - **Why it matters:** Fewer habits fit on screen, and the most destructive action is the most visible one.
 - **Solution:** Replace the two buttons with the overflow menu `HabitOverviewCard` already uses (Edit / Archive / Delete). Rows drop to about 64px. Card internals only; the page layout doesn't change.
 - **Effort:** S–M
+
+### R21. Seed achievement definitions
+- **Problem:** `src/supabase/schema.sql` creates the `achievements` table but inserts no rows, and the README only says "add your own". A fresh setup from the README has an empty Achievements page, and nothing ever unlocks.
+- **Why it matters:** Achievements are half of the reward system. Anyone cloning the project (a reviewer, a new environment) sees the feature as broken.
+- **Solution:** `src/supabase/seed.sql` inserts every definition with `INSERT … ON CONFLICT (key) DO UPDATE`, so it's safe to run again and existing unlocks keep their achievement IDs. A PGlite test loads `schema.sql` and `seed.sql` and fails if a rule type or Achievements-page category the app uses has no row, or if a row uses a rule type `achievement_value` doesn't handle. The README setup runs `schema.sql`, then `seed.sql`.
+- **Effort:** S
 
 ## 🟡 Medium
 

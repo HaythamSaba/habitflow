@@ -9,6 +9,7 @@ import { useMemo, useState } from "react";
 import PageHeader from "@/components/ui/PageHeader";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Card } from "@/components/ui/Card";
+import { ACHIEVEMENT_CATEGORIES } from "@/constants/achievements";
 
 export function AchievementsPage() {
   const { allAchievements, unlockedIds, isLoading } = useAchievements();
@@ -126,7 +127,7 @@ export function AchievementsPage() {
       </Card>
 
       <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-1 -mb-1">
-        {["all", "completion", "streak", "points", "habit", "special"].map(
+        {["all", ...ACHIEVEMENT_CATEGORIES].map(
           (category) => (
             <button
               key={category}

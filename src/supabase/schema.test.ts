@@ -1,6 +1,6 @@
-import { PGlite } from "@electric-sql/pglite";
+import type { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import schemaSql from "./schema.sql?raw";
+import { createSchemaDatabase } from "./testDatabase";
 import { getBestStreaks, getHabitStreaks, STREAK_FREEZE_START } from "../lib/streaks";
 import { checkAchievementCondition } from "../lib/achievements";
 import { Completion, Habit } from "@/types";
@@ -31,18 +31,6 @@ const TRIALS = 40;
 const DAYS_BACK = 40;
 const SETUP_TIMEOUT_MS = 30_000;
 const TEST_TIMEOUT_MS = 120_000;
-
-/** Stand-ins for what Supabase provides: auth.uid(), auth.users and its roles. */
-const SUPABASE_STUBS = `
-  CREATE ROLE anon;
-  CREATE ROLE authenticated;
-  CREATE SCHEMA auth;
-  CREATE TABLE auth.users (id uuid PRIMARY KEY, email text, raw_user_meta_data jsonb);
-  CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE
-    AS $$ SELECT nullif(current_setting('test.uid', true), '')::uuid $$;
-  CREATE FUNCTION auth.role() RETURNS text LANGUAGE sql AS $$ SELECT 'authenticated' $$;
-  CREATE FUNCTION uuid_generate_v4() RETURNS uuid LANGUAGE sql AS $$ SELECT gen_random_uuid() $$;
-`;
 
 /** Small seeded PRNG (mulberry32), so a failing case can be reproduced. */
 function seededRandom(seed: number): () => number {
@@ -96,14 +84,7 @@ async function sqlHabitStreak(habit: Habit): Promise<number> {
 }
 
 beforeAll(async () => {
-  db = new PGlite();
-  await db.exec(SUPABASE_STUBS);
-  // PGlite has no extensions to install; uuid_generate_v4 is stubbed above
-  await db.exec(schemaSql.replace(/^CREATE EXTENSION.*$/m, ""));
-  await db.exec(`
-    GRANT USAGE ON SCHEMA public, auth TO authenticated;
-    GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO authenticated;
-  `);
+  db = await createSchemaDatabase();
   await db.query("INSERT INTO auth.users (id, email) VALUES ($1, 'test@example.com')", [USER_ID]);
   await db.query("UPDATE user_profiles SET timezone = $1 WHERE user_id = $2", [TZ, USER_ID]);
   await db.query("SELECT set_config('test.uid', $1, false)", [USER_ID]);
