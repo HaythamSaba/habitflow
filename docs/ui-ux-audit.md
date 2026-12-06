@@ -83,6 +83,7 @@ Mark items as they are fixed so work can resume in a new session.
 | R19 | Users can set their own points | S–M | Done (increment_user_points and the user_stats / user_achievements write policies removed; unlock_achievement RPC unlocks and pays the bonus from the achievements table in one transaction; check_in / undo_check_in now SECURITY DEFINER; run the new SQL in Supabase) |
 | R20 | Achievements can be unlocked without being earned | L | Done (step 1: check-ins writable only via check_in / undo_check_in, daily target cap per local day, server-set created_at, target_count 1–10, profile time zone; step 2: unlock_achievement re-checks every condition in SQL (achievement_value, habit_current_streak with freezes), kept in sync by src/supabase/schema.test.ts, which runs schema.sql in PGlite and compares it with the TypeScript rules) |
 | R21 | Seed achievement definitions | S | Done (src/supabase/seed.sql: 23 achievements across the 5 Achievements-page categories and all 8 rule types, upserted by key so it's safe to re-run; checked by src/supabase/seed.test.ts; README setup runs schema.sql then seed.sql) |
+| R22 | About page stats match the code | S | Done (Highlights are floors from the repo: 70+ days of commits, 12K+ lines of TypeScript, 80+ components; "40 days", "real users" and "real-time" removed; Tech Stack card lists what package.json uses, Next.js / Bootstrap / JavaScript dropped; personal details kept) |
 
 ---
 
@@ -656,6 +657,12 @@ The re-read also found these, but they fall under decisions already made, so the
 - **Why it matters:** Points, levels and achievements are the app's reward system; if they can be farmed from the console they mean nothing.
 - **Solution:** Step 1 (done): make check-in data trustworthy. Completions are written only by `check_in` / `undo_check_in`; `check_in` refuses check-ins past `target_count` for the user's local day (time zone from `user_profiles.timezone`, saved by `useSyncTimeZone`); `created_at` is set by a trigger; `target_count` is limited to 1–10. Step 2 (done): `unlock_achievement` re-checks the condition from saved data (`achievement_value`, `habit_current_streak`), a SQL copy of `lib/achievements.ts` and `lib/streaks.ts`; the constants must be kept in sync.
 - **Effort:** L
+
+### R22. About page stats match the code
+- **Problem:** `src/pages/AboutPage.tsx` made claims the repo doesn't support: "built in 40 days" (git has commits on 79 days, from 2026-01-22; the README says 26), "7.5K+ lines of code" (about 13.4K lines of TypeScript now), "real users" and "real-time applications" (nothing uses Supabase realtime). Its Tech Stack card listed Next.js, Bootstrap and JavaScript, none of which HabitFlow uses, and left out most of what it does use.
+- **Why it matters:** The About page is what a recruiter reads to judge the project. One claim that's easy to disprove from the public repo makes every other claim look doubtful.
+- **Solution:** Use numbers counted from the repo, written as rounded-down floors ("70+", "12K+", "80+") so they stay true as the code grows. Remove claims the repo can't confirm. List the stack from `package.json`. Leave personal details (location, background, availability) to the owner.
+- **Effort:** S
 
 ## Top 3 for a portfolio review (round 3)
 

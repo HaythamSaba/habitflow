@@ -144,9 +144,9 @@ export function AboutPage() {
                     <span className="font-semibold text-primary-600 dark:text-primary-400">
                       HabitFlow
                     </span>{" "}
-                    in 40 days to showcase my skills in modern web development.
-                    What started as a portfolio project evolved into a
-                    production-ready application with real users.
+                    to showcase my skills in modern web development. What
+                    started as a portfolio project grew into a full app,
+                    deployed on Vercel.
                   </p>
                   <p className="text-gray-700 dark:text-gray-300 leading-relaxed">
                     Originally from Palestine 🇵🇸, now based in Slovenia 🇸🇮, I
@@ -213,7 +213,7 @@ export function AboutPage() {
                         Full-Stack
                       </h3>
                       <p className="text-sm text-gray-600 dark:text-gray-400">
-                        Supabase, PostgreSQL, real-time applications
+                        Supabase, PostgreSQL, row-level security
                       </p>
                     </div>
                   </div>
@@ -224,10 +224,14 @@ export function AboutPage() {
                 <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-6">
                   🎯 HabitFlow Highlights
                 </h2>
+                {/* Floors, not exact counts, so they stay true as the code
+                  changes (audit R22). Checked 2026-12-06: commits on 79 days
+                  (git log), 13,429 lines of non-test .ts/.tsx in src, 94
+                  component functions. */}
                 <div className="grid sm:grid-cols-3 gap-6">
-                  <HighlightStatCard value="40" label="Days Built" />
-                  <HighlightStatCard value="7.5K+" label="Lines of Code" />
-                  <HighlightStatCard value="85+" label="Components" />
+                  <HighlightStatCard value="70+" label="Days of Commits" />
+                  <HighlightStatCard value="12K+" label="Lines of TypeScript" />
+                  <HighlightStatCard value="80+" label="Components" />
                 </div>
               </Card>
             </div>
@@ -259,17 +263,22 @@ export function AboutPage() {
                   Tech Stack
                 </h3>
                 <div className="flex flex-wrap gap-2">
+                  {/* What HabitFlow uses, from package.json */}
                   {[
-                    "React",
+                    "React 19",
                     "TypeScript",
-                    "Next.js",
-                    "JavaScript",
-                    "Tailwind",
-                    "Bootstrap",
-                    "Supabase",
                     "Vite",
-                    "Vercel",
-                    "And More...",
+                    "Tailwind CSS",
+                    "Supabase",
+                    "PostgreSQL",
+                    "TanStack Query",
+                    "Zustand",
+                    "React Hook Form",
+                    "Zod",
+                    "Framer Motion",
+                    "Recharts",
+                    "Vitest",
+                    "Vercel Analytics",
                   ].map((tech) => (
                     <span
                       key={tech}
