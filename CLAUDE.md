@@ -15,3 +15,9 @@
   - How to test manually
   - A Conventional Commits message (subject max 72 chars, `Refs: audit [ID]` in the body)
   - Noticed, not fixed
+
+## Database changes
+
+- `src/supabase/schema.sql` describes a fresh database; the live Supabase database only changes when I run SQL on it. So any change to `schema.sql` must come with a migration file in `supabase/migrations/` (named `YYYY-MM-DD_short_name.sql`) that brings the live database to the same state.
+- Migrations run in one transaction (`BEGIN; … COMMIT;`), are safe to run twice, never drop tables or delete or change existing rows, and end with `NOTIFY pgrst, 'reload schema';`.
+- The report must say, near the top, that I need to run the migration on the live database (Supabase dashboard → SQL editor), and in what order if there's more than one file.
