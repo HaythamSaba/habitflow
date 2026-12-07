@@ -4,6 +4,7 @@ import { supabase } from "@/lib/supabase";
 import toast from "react-hot-toast";
 import { useAuthStore } from "@/store/authstore";
 import { useQueryClient } from "@tanstack/react-query";
+import { getSignupRedirect } from "@/lib/signup";
 
 export const SIGNED_OUT_TOAST_ID = "signed-out";
 
@@ -92,18 +93,21 @@ export function useAuth() {
 
       if (error) throw error;
 
-      if (data.user) {
-
-        // Store email in session for confirmation page
-        sessionStorage.setItem("signup_email", email);
-
-        toast.success("Check your email to confirm your account");
-
-        navigate(`/email-confirmation?email=${encodeURIComponent(email)}`);
-        return { success: true };
+      const redirect = getSignupRedirect(data, email);
+      if (!redirect) {
+        return { success: false, error: "Unknown error occurred" };
       }
 
-      return { success: false, error: "Unknown error occurred" };
+      if (redirect.to === "/dashboard") {
+        // Signed in already (email confirmation is off). Put the user in
+        // the store before navigating, so ProtectedRoute lets them through.
+        setUser(data.user);
+        navigate(redirect.to, { replace: true });
+      } else {
+        toast.success("Check your email to confirm your account");
+        navigate(redirect.to, { state: redirect.state });
+      }
+      return { success: true };
     } catch (error) {
       console.error("Signup error:", error);
       const message =

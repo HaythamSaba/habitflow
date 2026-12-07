@@ -1,30 +1,24 @@
 import { useEffect, useState } from "react";
-import { useSearchParams, useNavigate } from "react-router-dom";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { ArrowRight, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { AuthBrand } from "@/components/auth/AuthBrand";
 import { supabase } from "@/lib/supabase";
+import { getConfirmationEmail } from "@/lib/signup";
+import { useAuthStore } from "@/store/authstore";
 import toast from "react-hot-toast";
 
 export function EmailConfirmationPage() {
-  const [searchParams] = useSearchParams();
+  const location = useLocation();
   const navigate = useNavigate();
-  const [email, setEmail] = useState<string>("");
+  const { user, isInitialized } = useAuthStore();
   const [isResending, setIsResending] = useState(false);
   const [timeLeft, setTimeLeft] = useState(0);
 
-  // Get email from URL params or session storage
-  useEffect(() => {
-    const paramEmail = searchParams.get("email");
-    const storedEmail = sessionStorage.getItem("signup_email");
-    
-    if (paramEmail) {
-      setEmail(paramEmail);
-      sessionStorage.setItem("signup_email", paramEmail);
-    } else if (storedEmail) {
-      setEmail(storedEmail);
-    }
-  }, [searchParams]);
+  // Passed by signUp in router state, never in the URL. Router state
+  // survives a refresh in the same tab; opened any other way it's missing,
+  // and the page falls back to generic copy.
+  const email = getConfirmationEmail(location.state);
 
   // Countdown timer for resend button
   useEffect(() => {
@@ -33,6 +27,12 @@ export function EmailConfirmationPage() {
       return () => clearTimeout(timer);
     }
   }, [timeLeft]);
+
+  // Already signed in (e.g. confirmation is off, or they confirmed in
+  // another tab): there's nothing to confirm here
+  if (isInitialized && user) {
+    return <Navigate to="/dashboard" replace />;
+  }
 
   const handleResendEmail = async () => {
     if (!email) {
@@ -61,7 +61,6 @@ export function EmailConfirmationPage() {
   };
 
   const handleGoToLogin = () => {
-    sessionStorage.removeItem("signup_email");
     navigate("/login");
   };
 
@@ -78,12 +77,21 @@ export function EmailConfirmationPage() {
           <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-3">
             Confirm Your Email
           </h1>
-          <p className="text-gray-600 dark:text-gray-400 mb-2">
-            We've sent a confirmation link to:
-          </p>
-          <p className="text-lg font-semibold text-primary-600 dark:text-primary-400">
-            {email || "your email"}
-          </p>
+          {email ? (
+            <>
+              <p className="text-gray-600 dark:text-gray-400 mb-2">
+                We've sent a confirmation link to:
+              </p>
+              <p className="text-lg font-semibold text-primary-600 dark:text-primary-400">
+                {email}
+              </p>
+            </>
+          ) : (
+            <p className="text-gray-600 dark:text-gray-400 mb-2">
+              We've sent a confirmation link to the email address you signed
+              up with.
+            </p>
+          )}
         </div>
 
         <div className="rounded-3xl border border-gray-200 dark:border-gray-800 p-5 sm:p-6 lg:p-8 shadow-xl shadow-primary-200/50 dark:shadow-primary-950/50 bg-white dark:bg-gray-900 backdrop-blur-sm mb-6">
