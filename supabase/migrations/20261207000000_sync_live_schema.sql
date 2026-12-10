@@ -10,7 +10,8 @@
 -- How to run: Supabase dashboard → SQL editor → paste this whole file →
 -- Run. Run the read-only pre-check (supabase/checks/
 -- 2026-12-07_sync_live_schema_precheck.sql) first and the verification
--- (…_verify.sql) after.
+-- (…_verify.sql) after. (Those check files keep their original
+-- date-stamped names; only migration files use the CLI timestamp format.)
 --
 -- Safety:
 -- - One transaction: it applies fully or not at all.

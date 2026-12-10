@@ -1,4 +1,4 @@
--- Read-only check for AFTER supabase/migrations/2026-12-07_sync_live_schema.sql.
+-- Read-only check for AFTER supabase/migrations/20261207000000_sync_live_schema.sql.
 -- Run it in the Supabase SQL editor. Every row should have ok = true;
 -- failed rows sort first.
 WITH expected_policies(tablename, policyname, cmd) AS (

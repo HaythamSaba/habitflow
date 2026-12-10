@@ -1,4 +1,4 @@
--- Read-only pre-check for supabase/migrations/2026-12-07_sync_live_schema.sql.
+-- Read-only pre-check for supabase/migrations/20261207000000_sync_live_schema.sql.
 -- Run it in the Supabase SQL editor BEFORE the migration. It changes
 -- nothing: it's one SELECT, so the editor shows every row.
 --
