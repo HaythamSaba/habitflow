@@ -188,7 +188,7 @@ export function DashboardPage() {
           }
           iconBgColor="bg-purple-100 dark:bg-purple-900/30"
           showEmoji={true}
-          emoji={levelData?.emoji}
+          // emoji={levelData?.emoji}
           isLoading={statsLoading}
         />
       </div>
