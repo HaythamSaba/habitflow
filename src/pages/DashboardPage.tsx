@@ -35,7 +35,7 @@ const HabitPerformanceChart = lazy(() =>
 
 // Padding and hover glow for the two main dashboard cards
 const DASHBOARD_PANEL =
-  "p-4 sm:p-4 lg:p-6 hover:shadow-lg hover:shadow-primary-100 dark:hover:shadow-primary-900 dark:shadow-gray-900";
+  "p-4 sm:p-4 lg:p-6 hover:shadow-primary-100 hover:dark:shadow-primary-700 hover:dark:shadow-xl hover:shadow-lg transition-shadow duration-500";
 
 export function DashboardPage() {
   const navigate = useNavigate();
