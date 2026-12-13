@@ -16,9 +16,9 @@ export default function LevelProgress() {
             {levelData.emoji}
           </span>
           <div className="min-w-0">
-            <h3 className="text-sm sm:text-md lg:text-lg font-semibold text-gray-900 truncate">
+            <h2 className="text-sm sm:text-md lg:text-lg font-semibold text-gray-900 truncate">
               Level {currentLevel} - {levelData.label}
-            </h3>
+            </h2>
             {/* gray-900 on primary-500 ≈ 7:1 (light gray text was ≈ 2.3:1) */}
             <p className="text-xs text-gray-900">
               {isMaxLevel
