@@ -96,7 +96,7 @@ export default function HabitsContainer({
     <div>
       {habits && habits.length > 0 ? (
         <div>
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 sm:mb-6">
+          <div className="flex items-center justify-between gap-3 mb-4 sm:mb-6">
             <h3 className="text-lg sm:text-xl font-bold text-primary-500 dark:text-primary-400">
               Today's Habits
             </h3>
@@ -106,10 +106,8 @@ export default function HabitsContainer({
                 size="md"
                 leftIcon={<Plus className="w-4 h-4 sm:w-5 sm:h-5" />}
                 onClick={() => setIsCreateModalOpen(true)}
-                className="hover:shadow-lg hover:shadow-primary/50 transition-all sm:w-auto text-sm sm:text-base"
               >
-                <span className="hidden sm:inline">Create New Habit</span>
-                <span className="sm:hidden">New Habit</span>
+                <span>Create New Habit</span>
               </Button>
             </div>
           </div>
