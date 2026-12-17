@@ -75,7 +75,7 @@ export function DashboardLayout() {
           id="app-sidebar"
           tabIndex={-1}
           inert={isMobile && !sidebarOpen}
-          className={`
+          className={` bg-primary-100 dark:bg-primary-950
             focus:outline-none focus-visible:ring-0
             fixed top-0 left-0 z-40 h-full
             transition-transform duration-300 ease-in-out
@@ -92,8 +92,8 @@ export function DashboardLayout() {
             flex-1 flex flex-col
             overflow-y-auto
             pb-[calc(3.5rem+env(safe-area-inset-bottom))] lg:pb-0
-            bg-linear-to-r from-white to-primary-100
-            dark:bg-linear-to-r dark:from-gray-950 dark:to-primary-900
+            bg-primary-100
+            dark:bg-primary-950
           "
         >
           <div className="flex-1">
