@@ -19,7 +19,7 @@ export function AchievementCountCard({
   };
 
   return (
-    <Card className="flex-1 p-4 sm:p-5 lg:p-6 hover:shadow-primary-100 hover:dark:shadow-primary-700 hover:dark:shadow-xl hover:shadow-lg transition-shadow duration-500">
+    <Card className="flex-1 p-4 sm:p-5 lg:p-6 hover:shadow-primary-200 hover:dark:shadow-primary-800 hover:shadow-xl transition-shadow duration-500">
       <div className="flex items-center justify-between mb-4">
         <div className="w-12 h-12 bg-orange-100 dark:bg-orange-900/30 rounded-lg flex items-center justify-center">
           <Trophy className="w-6 h-6 text-orange-600 dark:text-orange-400" />
