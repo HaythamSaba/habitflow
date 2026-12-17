@@ -124,10 +124,8 @@ export function DashboardPage() {
               ? "Start by creating your first habit"
               : `You have ${habits?.length} active ${habits?.length === 1 ? "habit" : "habits"}`
           }
-          icon={
-            <CheckCircle2 className="w-4 h-4 lg:w-6 lg:h-6 text-primary-600 dark:text-primary-400" />
-          }
-          iconBgColor="bg-primary-100 dark:bg-primary-900/30"
+          icon={<CheckCircle2 className="w-4 h-4 lg:w-6 lg:h-6" />}
+          tone="primary"
           isLoading={habitsLoading}
         />
 
@@ -146,10 +144,8 @@ export function DashboardPage() {
                     ? "Over a week strong"
                     : "Over a month strong"
           }
-          icon={
-            <TrendingUp className="w-4 h-4 lg:w-6 lg:h-6 text-yellow-600 dark:text-yellow-400" />
-          }
-          iconBgColor="bg-secondary-100 dark:bg-secondary-800/30"
+          icon={<TrendingUp className="w-4 h-4 lg:w-6 lg:h-6" />}
+          tone="secondary"
           showEmoji={maxStreak > 0}
           emoji="🔥"
           isLoading={streakLoading}
@@ -166,10 +162,8 @@ export function DashboardPage() {
                 ? `All ${todayProgress.total} habits done 🎉`
                 : `${todayProgress.completed} of ${todayProgress.total} habits done`
           }
-          icon={
-            <Target className="w-4 h-4 lg:w-6 lg:h-6 text-blue-600 dark:text-blue-400" />
-          }
-          iconBgColor="bg-blue-100 dark:bg-blue-900/30"
+          icon={<Target className="w-4 h-4 lg:w-6 lg:h-6" />}
+          tone="blue"
           isLoading={habitsLoading || completionsLoading}
         />
 
@@ -183,10 +177,8 @@ export function DashboardPage() {
                 ? `Level ${levelData?.level} - ${levelData?.label}`
                 : `${levelData?.emoji} Level ${levelData?.level} - ${levelData?.label}`
           }
-          icon={
-            <Award className="w-4 h-4 lg:w-6 lg:h-6 text-purple-600 dark:text-purple-400" />
-          }
-          iconBgColor="bg-purple-100 dark:bg-purple-900/30"
+          icon={<Award className="w-4 h-4 lg:w-6 lg:h-6" />}
+          tone="purple"
           showEmoji={true}
           // emoji={levelData?.emoji}
           isLoading={statsLoading}

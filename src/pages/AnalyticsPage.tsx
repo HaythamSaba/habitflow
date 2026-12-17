@@ -32,20 +32,16 @@ export function AnalyticsPage() {
           value={totalHabits}
           title="Active Habits"
           description="Currently tracking"
-          icon={
-            <BarChart3 className="w-4 h-4 lg:w-6 lg:h-6 text-primary-600 dark:text-primary-400" />
-          }
-          iconBgColor="bg-primary-100 dark:bg-primary-900/30"
+          icon={<BarChart3 className="w-4 h-4 lg:w-6 lg:h-6" />}
+          tone="primary"
         />
 
         <StatCard
           value={totalCompletions}
           title="Completions"
           description="Last 30 days"
-          icon={
-            <TrendingUp className="w-4 h-4 lg:w-6 lg:h-6 text-yellow-600 dark:text-yellow-400"  />
-          }
-          iconBgColor="bg-secondary-100 dark:bg-secondary-800/30"
+          icon={<TrendingUp className="w-4 h-4 lg:w-6 lg:h-6" />}
+          tone="secondary"
         />
 
         <StatCard
@@ -53,20 +49,16 @@ export function AnalyticsPage() {
           isPercentage={true}
           title="Avg Rate"
           description="Daily targets met, last 30 days"
-          icon={
-            <Target className="w-4 h-4 lg:w-6 lg:h-6 text-blue-600 dark:text-blue-400" />
-          }
-          iconBgColor="bg-blue-100 dark:bg-blue-900/30"
+          icon={<Target className="w-4 h-4 lg:w-6 lg:h-6" />}
+          tone="blue"
         />
 
         <StatCard
           value={bestStreak}
           title="Longest Streak"
           description="Best habit, all time"
-          icon={
-            <Flame className="w-4 h-4 lg:w-6 lg:h-6 text-purple-600 dark:text-purple-400" />
-          }
-          iconBgColor="bg-purple-100 dark:bg-purple-900/30"
+          icon={<Flame className="w-4 h-4 lg:w-6 lg:h-6" />}
+          tone="purple"
         />
       </div>
 
