@@ -16,7 +16,6 @@ export default function SectionCard({
   children,
   iconBgColor,
   variant,
-  className,
 }: SectionCardProps) {
   const defaultIconBg =
     variant === "danger"
@@ -31,7 +30,7 @@ export default function SectionCard({
       : "text-gray-900 dark:text-gray-100";
 
   return (
-    <Card className={className} variant={variant}>
+    <Card className="p-2.5 sm:p-4 lg:p-5" variant={variant}>
       <div className="flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4">
         <div
           className={`w-9 h-9 sm:w-10 sm:h-10 ${finalIconBg} rounded-lg flex items-center justify-center shrink-0`}
