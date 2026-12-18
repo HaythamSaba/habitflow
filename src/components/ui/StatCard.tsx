@@ -51,7 +51,7 @@ export function StatCard({
   return (
     <Card
       className={cn(
-        "flex-1 p-2.5 sm:p-4 lg:p-6",
+        "flex-1 p-2.5 sm:p-4 lg:p-5",
         "shadow-primary-200 dark:shadow-primary-800 hover:shadow-xl hover:dark:shadow-xl transition-shadow duration-500",
       )}
     >
